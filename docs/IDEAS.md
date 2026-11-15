@@ -1,6 +1,6 @@
 # Pythimoire ideas
 
-Merged from the master spec (**S**), the friends brief (**B**), the Study Book hand-over (**C**) and the WuWa Survival reference study (**R**, see `reference-study-wuwa-survival.md`). Duplicates are folded into one line.
+Merged from the master spec (**S**), the friends brief (**B**), the Study Book hand-over (**C**) and a third-party game reference study (**R**, notes not kept in the repo). Duplicates are folded into one line.
 
 **Type:** **P** = pedagogy (helps learning) · **G** = gameplay (motivation, feel) · **I** = infrastructure · **AI** = AI feature (also pedagogy, but costs model time). **Built** = already works in the prototype and only needs porting.
 

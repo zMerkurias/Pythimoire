@@ -6,7 +6,7 @@ Newest entry first.
 
 **Done**
 - Re-read all three `.docx` sources. `Potential update.docx` has the same text as `Pythimoire TBA.docx`, so it adds no new requirements. `Grimoire of AI.docx` is unchanged.
-- Read the WuWa Survival teardown (`reference-study-wuwa-survival.md`); the game build lives in git-ignored `ref/`.
+- Studied a third-party game build (kept in git-ignored `ref/`); its write-up was later removed from the repo.
 - Folded its 15 takeaways into `PIPELINE.md` (schema per kind, event bus, locale keys, asset credits, dev switches, save safety, safe updates, reward cards, fusion, boss phases) and `IDEAS.md`.
 
 **Decided**
