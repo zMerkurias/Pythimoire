@@ -1,0 +1,9 @@
+// Cloudflare Workers static-assets deploy for the prototypes (no server code).
+{
+  "name": "pythimoire",
+  "compatibility_date": "2025-06-01",
+  "assets": {
+    "directory": "./prototypes",
+    "not_found_handling": "404-page"
+  }
+}

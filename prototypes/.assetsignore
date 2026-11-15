@@ -1,0 +1,5 @@
+# Dev and test files are not published
+serve.py
+package.json
+README.md
+tests
