@@ -2,6 +2,20 @@
 
 Newest entry first.
 
+## 2026-11-15: source re-read and reference study
+
+**Done**
+- Re-read all three `.docx` sources. `Potential update.docx` has the same text as `Pythimoire TBA.docx`, so it adds no new requirements. `Grimoire of AI.docx` is unchanged.
+- Read the WuWa Survival teardown (`reference-study-wuwa-survival.md`); the game build lives in git-ignored `ref/`.
+- Folded its 15 takeaways into `PIPELINE.md` (schema per kind, event bus, locale keys, asset credits, dev switches, save safety, safe updates, reward cards, fusion, boss phases) and `IDEAS.md`.
+
+**Decided**
+| Topic | Decision |
+|---|---|
+| Reference assets | None of its art, sound, text or numbers are used. |
+| Gacha, time pressure | Rejected (conflicts #4, #6). |
+| Runtime code download | Not without a signature. |
+
 ## 2026-11-15: project start
 
 **Done**
@@ -35,7 +49,11 @@ Newest entry first.
 
 ### P1 Engine extraction (next)
 - [ ] Write the content-pack schema (`manifest.json`, trials, echoes, quests, foes, codex, tomes) from the prototype's formats
-- [ ] Python validator for the schema + denylist scan (stdlib only)
+- [ ] Python validator: one schema per kind, denylist scan, `CREDITS.md` check per asset folder (stdlib only)
+- [ ] `events.js` event bus; Chronicle subscribes to selected events
+- [ ] Locale-key CSV (`kind.id.field`, EN + VI) and `t(key, fallback)`
+- [ ] Save safety: `schema_version`, migrations with backup, last-good copy, sanitized loads, `?nosave`
+- [ ] `?dev=1` switches (jump to rank, preload pack, set echo due dates)
 - [ ] Self-written core sample pack, ~30 questions with echoes, no course content
 - [ ] Engine skeleton: ES modules; game logic kept apart from the page
 - [ ] Port Trials + echoes

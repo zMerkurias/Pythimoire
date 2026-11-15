@@ -3,6 +3,8 @@ content/private/
 *.local.json
 state.json
 .env
+# Third-party reference builds for study only; never committed
+ref/
 __pycache__/
 node_modules/
 dist/

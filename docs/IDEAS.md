@@ -1,6 +1,6 @@
 # Pythimoire ideas
 
-Merged from the master spec (**S**), the friends brief (**B**) and the Study Book hand-over (**C**). Duplicates are folded into one line.
+Merged from the master spec (**S**), the friends brief (**B**), the Study Book hand-over (**C**) and the WuWa Survival reference study (**R**, see `reference-study-wuwa-survival.md`). Duplicates are folded into one line.
 
 **Type:** **P** = pedagogy (helps learning) · **G** = gameplay (motivation, feel) · **I** = infrastructure · **AI** = AI feature (also pedagogy, but costs model time). **Built** = already works in the prototype and only needs porting.
 
@@ -31,6 +31,9 @@ Merged from the master spec (**S**), the friends brief (**B**) and the Study Boo
 | No streak penalties; short and long sessions both count | S | P | Breaks do not punish; less anxiety |
 | Staged unlock of systems (start with Quests, Trials, Codex) | S | P | Beginners are not overloaded |
 | Original washi-and-ink UI, themes, EN/VI interface (Built) | B C | G | Pleasant, distinct, usable in your first language |
+| Event bus, locale keys, asset `CREDITS.md`, `?dev=1` switches (reference study) | R | I | Cheap to add early; Chronicle, translation and licence checks come almost free |
+| Save safety: backup copy, recovery notice, sanitized loads (reference study) | R | I | No lost progress for testers |
+| First-use tutorial spotlight per unlocked system (reference study) | R | P | Staged unlock without a wall of text |
 
 ## Next (after the alpha shell works)
 
@@ -55,6 +58,11 @@ Merged from the master spec (**S**), the friends brief (**B**) and the Study Boo
 | Concept graph from prerequisite labels | S B C | P | Shows *why* you are stuck |
 | Optional Pixel theme; sounds off by default | C | G | Taste only |
 | Mobile app build (Capacitor wrap) | user | I | Real phone app from the same code |
+| Learning reward cards: pick 1 of 3 (echo, scroll, Tome page, hint charge), weighted by need (reference study) | R | P G | Reward is the next useful study step |
+| Concept fusion: concept A at level N + B → transfer scroll / boss pool (reference study) | R | P G | Teaches that ideas combine |
+| Boss phases in data, scaled by question tier, not the clock (reference study) | R | G P | Pressure without a timer |
+| Refundable study-aid tree (hint charges, echo slot) (reference study) | R | G | Choices never feel wrong; no stat skips learning |
+| Safe update: fall back to cached version after 2 failed starts (reference study) | R | I | A bad release cannot lock testers out |
 
 ## Later (after validation, P6)
 
@@ -90,4 +98,5 @@ Merged from the master spec (**S**), the friends brief (**B**) and the Study Boo
 | 12 | **Community platform** | Moderation, accounts, licensing of user content | Only after P6 and a license decision |
 | 13 | **Naming** | Brief says "Grimoire of AI", spec says "Pythimoire"; "Python" is a PSF trademark | Use Pythimoire; check PSF trademark policy and name clashes before any public use |
 | 14 | **Prototype art and assets** | Ninja art and other assets may not be cleared for sharing | Check each asset's license before the alpha; replace if unsure |
+| 16 | **Village hub, gacha** (reference study) | Gacha pulls conflict with earned-only cosmetics and no-pressure rules | Skip gacha; village/study room only after P6 |
 | 15 | **Ninja + Japanese ranks + European grimoire/fairy** | Mixed theme can look unplanned | Fine if deliberate; settle one art direction in P4 |

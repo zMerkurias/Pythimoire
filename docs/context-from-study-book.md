@@ -13,6 +13,8 @@ Pythimoire is a **standalone** project. It grows out of the user's personal "Stu
 
 - `docs/source/Pythimoire TBA.docx`: the user's master feature and development spec (vision, existing features, planned features).
 - `docs/source/Grimoire of AI.docx`: the short app brief written for friends' feedback.
+- `docs/source/Potential update.docx`: same text as the master spec at the time of reading (2026-11-15); re-diff if it is edited.
+- Build lessons from a third-party game are in `docs/reference-study-wuwa-survival.md`; they are folded into `PIPELINE.md`.
 - Extract their text with Python (`zipfile` + the `w:t` runs of `word/document.xml`); no extra packages are needed.
 
 ## What the prototype (Study Book) already proves
