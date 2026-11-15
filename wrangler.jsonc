@@ -2,6 +2,7 @@
 {
   "name": "pythimoire",
   "compatibility_date": "2025-06-01",
+  "previews": {},
   "assets": {
     "directory": "./prototypes",
     "not_found_handling": "404-page"
