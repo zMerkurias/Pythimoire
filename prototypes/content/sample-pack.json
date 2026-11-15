@@ -1,0 +1,358 @@
+{
+  "manifest": {
+    "id": "core-sample",
+    "version": "0.1.0",
+    "layer": "core",
+    "license": "All rights reserved. Self-written sample content.",
+    "language": "en",
+    "requires_engine": "^0.1"
+  },
+  "rules": {
+    "trialXp": [10, 8, 6, 4, 2],
+    "effortXp": 1,
+    "repeatFactor": 0.5,
+    "echoBonus": 3,
+    "ranks": [
+      { "id": "minarai", "kanji": "見習い", "name": "Minarai", "xp": 0 },
+      { "id": "genin", "kanji": "下忍", "name": "Genin", "xp": 60 },
+      { "id": "chunin", "kanji": "中忍", "name": "Chūnin", "xp": 160 },
+      { "id": "jonin", "kanji": "上忍", "name": "Jōnin", "xp": 320 },
+      { "id": "hidenmori", "kanji": "秘伝守", "name": "Hiden-mori", "xp": 520 }
+    ],
+    "boss": {
+      "hearts": 3,
+      "hintCharges": 1,
+      "rematchHintCharges": 2,
+      "xpPerHp": 12,
+      "tierMult": { "local": 1, "world": 2 },
+      "critBonusXp": 3,
+      "flawlessMult": 1.5,
+      "lessonRemembered": 20,
+      "effortXp": 5
+    }
+  },
+  "fairies": [
+    {
+      "id": "lumi",
+      "name": "Lumi",
+      "kanji": "光",
+      "motto": "Bright, quick, cheers loudly.",
+      "palette": { "h": "#f2c94c", "d": "#fcfaf4", "w": "#a8e0ec", "x": "#e9b949" },
+      "lines": {
+        "greet": "Hi hi! I'm Lumi. Whenever the page gets dark, ask me for a glow.",
+        "trainIntro": "New trial! Try it alone first — you can always ask me.",
+        "echoIntro": "Ooh, an echo! Same idea as one you missed, new words.",
+        "hint1": "A little glow: {hint}",
+        "hint2": "Let's plan it in words together: {hint}",
+        "hint3": "Here are the names you need: {hint}",
+        "hint4": "I crossed out two that can't be right! {hint}",
+        "correct": "YES! You lit that one up all by yourself!",
+        "correctAssisted": "Got it! We did that one together. Next time, try with one less glow?",
+        "wrong": "Close miss! Read the margin notes — this one will come back as an echo.",
+        "bossStart": "A foe! Answer alone for a 会心 critical hit. I'm right here.",
+        "bossWin": "We WON! The Oni is just a paper charm now!",
+        "bossLose": "Ouch. No XP lost, promise. The ones you missed come back first.",
+        "noScroll": "Out of hint scrolls! You can still answer — a miss costs a heart, never your progress."
+      }
+    },
+    {
+      "id": "tsubaki",
+      "name": "Tsubaki",
+      "kanji": "椿",
+      "motto": "Formal, precise, quietly proud of you.",
+      "palette": { "h": "#2b1b1b", "d": "#a3241a", "w": "#f4b6c2", "x": "#7a1a12" },
+      "lines": {
+        "greet": "I am Tsubaki. I will be precise with you, and I will never refuse to help.",
+        "trainIntro": "A new trial. Attempt it unaided first.",
+        "echoIntro": "An echo of an earlier mistake, phrased anew. Read carefully.",
+        "hint1": "Consider this first: {hint}",
+        "hint2": "A plan, step by step: {hint}",
+        "hint3": "The relevant names: {hint}",
+        "hint4": "Two options are eliminated. {hint}",
+        "correct": "Correct, and unaided. Well done.",
+        "correctAssisted": "Correct, with assistance. Next time, attempt it with one hint fewer.",
+        "wrong": "Not this time. Study the note; the echo will test you again.",
+        "bossStart": "The foe stands. Unaided answers strike hardest.",
+        "bossWin": "Victory. The lesson is yours now.",
+        "bossLose": "Defeat costs nothing here. The missed questions return first.",
+        "noScroll": "No scrolls remain. Answer as best you can; a miss costs only a heart."
+      }
+    },
+    {
+      "id": "noctis",
+      "name": "Noctis",
+      "kanji": "夜",
+      "motto": "Sleepy night owl, dry wit, never wrong.",
+      "palette": { "h": "#6f7fc4", "d": "#2e2a4f", "w": "#b9a7e6", "x": "#4b4486" },
+      "lines": {
+        "greet": "*yawn* Noctis. I'm awake. Mostly. Poke me if you need a hint.",
+        "trainIntro": "Another one. You've got this. I'll be... resting my eyes.",
+        "echoIntro": "Hm. This one again, in a disguise. I remember it. Do you?",
+        "hint1": "*yawn* ...look here: {hint}",
+        "hint2": "Fine, the plan in words: {hint}",
+        "hint3": "Names, since you asked nicely: {hint}",
+        "hint4": "Two are gone. I napped on them. {hint}",
+        "correct": "Huh. Alone, too. Not bad at all.",
+        "correctAssisted": "Right. Half credit to my nap. Try with fewer hints next time.",
+        "wrong": "Nope. Read the note. It'll sneak back later as an echo.",
+        "bossStart": "Big ugly thing. Hit it without hints for a crit. Wake me after.",
+        "bossWin": "Oh, it's over? Nice. I knew you would.",
+        "bossLose": "Lost? Eh. Nothing lost but time. Rematch shows your misses first.",
+        "noScroll": "Scrolls are gone. You're still allowed to answer, you know."
+      }
+    }
+  ],
+  "concepts": {
+    "list-indexing": { "name": "Indexing", "art": "counting from zero", "blurb": "Find any item by its position, without falling off the end." },
+    "range": { "name": "Range", "art": "the open end", "blurb": "Know exactly which numbers a range gives you." },
+    "slicing": { "name": "Slicing", "art": "the clean cut", "blurb": "Cut a piece out of a sequence and know where the cut lands." },
+    "enumerate": { "name": "Enumerate", "art": "the counted loop", "blurb": "Loop with a counter and the item, side by side." },
+    "dict": { "name": "Dictionary", "art": "the safe lookup", "blurb": "Read a key that might be missing, without a crash." },
+    "tokens": { "name": "Token", "art": "the text unit", "blurb": "See text the way a language model counts it." },
+    "sampling": { "name": "Sampling", "art": "the steady hand", "blurb": "Tune how bold or predictable a model's answers are." },
+    "agents": { "name": "ReAct", "art": "reason and act", "blurb": "Follow an agent through think, act, observe, repeat." }
+  },
+  "trials": [
+    {
+      "id": "idx_last",
+      "concept": "list-indexing",
+      "difficulty": 1,
+      "prompt": "What does this print?",
+      "code": "xs = [10, 20, 30]\nprint(xs[3])",
+      "options": [
+        { "id": "a", "text": "30", "why": "30 sits at index 2. Python counts from 0, so the last of 3 items is xs[2]." },
+        { "id": "b", "text": "IndexError", "why": "Indexes are 0, 1, 2. Index 3 does not exist, so Python stops with IndexError: list index out of range." },
+        { "id": "c", "text": "None", "why": "Python never returns None for a missing list position. It raises an error instead." },
+        { "id": "d", "text": "10", "why": "Positive indexes never wrap around from the end back to the start." }
+      ],
+      "answer": "b",
+      "hints": [
+        "Where does Python start counting positions?",
+        "Write the index under each item, starting at 0. Is 3 on your list?",
+        "xs[i] reads position i. For 3 items, the valid i are 0, 1 and 2. Reading past the end raises IndexError.",
+        "The answer is either a value or an error."
+      ],
+      "echo": {
+        "prompt": "Which line would crash?",
+        "code": "names = [\"Ann\", \"Bo\", \"Cy\"]",
+        "options": [
+          { "id": "a", "text": "names[0]", "why": "Index 0 is the first item, \"Ann\"." },
+          { "id": "b", "text": "names[2]", "why": "Index 2 is the last item, \"Cy\"." },
+          { "id": "c", "text": "names[-1]", "why": "Negative indexes count from the end: -1 is \"Cy\"." },
+          { "id": "d", "text": "names[3]", "why": "Three items use indexes 0 to 2, so 3 raises IndexError." }
+        ],
+        "answer": "d"
+      }
+    },
+    {
+      "id": "range_stop",
+      "concept": "range",
+      "difficulty": 1,
+      "prompt": "Which numbers does range(1, 5) produce?",
+      "options": [
+        { "id": "a", "text": "1, 2, 3, 4, 5", "why": "The stop value 5 is excluded." },
+        { "id": "b", "text": "1, 2, 3, 4", "why": "range(start, stop) includes start and stops just before stop." },
+        { "id": "c", "text": "0, 1, 2, 3, 4", "why": "The start is 1 here. It is 0 only when you leave start out." },
+        { "id": "d", "text": "2, 3, 4, 5", "why": "start is included, so 1 comes first." }
+      ],
+      "answer": "b",
+      "hints": [
+        "One end of range is included and the other is not.",
+        "Say it in words: start at 1, keep going while the number is less than 5.",
+        "range(start, stop): start is included, stop is excluded.",
+        "The list starts with 1."
+      ],
+      "echo": {
+        "prompt": "How many times does this loop run?",
+        "code": "for i in range(3, 8):\n    print(i)",
+        "options": [
+          { "id": "a", "text": "4", "why": "Count 3, 4, 5, 6, 7: that is five values." },
+          { "id": "b", "text": "5", "why": "stop - start = 8 - 3 = 5 values: 3, 4, 5, 6, 7." },
+          { "id": "c", "text": "6", "why": "8 is excluded, so there are not six values." },
+          { "id": "d", "text": "8", "why": "8 is the stop value, not the count." }
+        ],
+        "answer": "b"
+      }
+    },
+    {
+      "id": "slice_end",
+      "concept": "slicing",
+      "difficulty": 2,
+      "prompt": "What does this print?",
+      "code": "word = \"python\"\nprint(word[1:4])",
+      "options": [
+        { "id": "a", "text": "pyt", "why": "That would be word[0:3]. The slice starts at index 1, which is \"y\"." },
+        { "id": "b", "text": "yth", "why": "Indexes 1, 2, 3 are y, t, h. The end index 4 is excluded." },
+        { "id": "c", "text": "ytho", "why": "The end index 4 (\"o\") is excluded from the slice." },
+        { "id": "d", "text": "pyth", "why": "Index 0 (\"p\") is before the start of the slice." }
+      ],
+      "answer": "b",
+      "hints": [
+        "A slice works like range: one end in, one end out.",
+        "Number the letters from 0. Take the ones from 1 up to, but not including, 4.",
+        "seq[start:stop] keeps indexes start, start+1, …, stop-1.",
+        "The result has 3 letters."
+      ],
+      "echo": {
+        "prompt": "What is s[:3]?",
+        "code": "s = \"abcdef\"",
+        "options": [
+          { "id": "a", "text": "abc", "why": "An empty start means 0. Indexes 0, 1, 2 give \"abc\"." },
+          { "id": "b", "text": "abcd", "why": "Index 3 (\"d\") is excluded." },
+          { "id": "c", "text": "def", "why": "That is s[3:], the part after the cut." },
+          { "id": "d", "text": "c", "why": "That is s[2], a single item, not a slice." }
+        ],
+        "answer": "a"
+      }
+    },
+    {
+      "id": "len_index",
+      "concept": "list-indexing",
+      "difficulty": 2,
+      "prompt": "xs has 5 items. Which expression reads the last one?",
+      "options": [
+        { "id": "a", "text": "xs[len(xs)]", "why": "len(xs) is 5, and index 5 is one past the end." },
+        { "id": "b", "text": "xs[len(xs) - 1]", "why": "The last index is always the length minus one: 5 - 1 = 4." },
+        { "id": "c", "text": "xs[5]", "why": "With 5 items, the indexes are 0 to 4. 5 is out of range." },
+        { "id": "d", "text": "xs[0]", "why": "xs[0] is the first item, not the last." }
+      ],
+      "answer": "b",
+      "hints": [
+        "This is the classic off-by-one trap.",
+        "List the indexes for 5 items. What is the biggest one? How does it relate to 5?",
+        "len(xs) gives the count. The last valid index is len(xs) - 1.",
+        "The right answer uses len."
+      ],
+      "echo": {
+        "prompt": "Another way to read the last item of xs?",
+        "options": [
+          { "id": "a", "text": "xs[-1]", "why": "Negative indexes count from the end; -1 is the last item." },
+          { "id": "b", "text": "xs[-0]", "why": "-0 is just 0, the first item." },
+          { "id": "c", "text": "xs[last]", "why": "Python has no built-in name last." },
+          { "id": "d", "text": "xs[len]", "why": "len is a function. You must call it: len(xs)." }
+        ],
+        "answer": "a"
+      }
+    },
+    {
+      "id": "enumerate_start",
+      "concept": "enumerate",
+      "difficulty": 2,
+      "prompt": "What is the first line printed?",
+      "code": "for i, ch in enumerate(\"abc\"):\n    print(i, ch)",
+      "options": [
+        { "id": "a", "text": "1 a", "why": "enumerate starts counting at 0 unless you pass start=." },
+        { "id": "b", "text": "0 a", "why": "enumerate yields (index, item) pairs, starting at index 0." },
+        { "id": "c", "text": "a 0", "why": "The order is (index, item), and the loop unpacks it as i, ch." },
+        { "id": "d", "text": "0 b", "why": "\"b\" is the second item, paired with 1." }
+      ],
+      "answer": "b",
+      "hints": [
+        "enumerate counts like an index does.",
+        "Each step gives two things: a counter and an item. What is the counter's first value?",
+        "enumerate(iterable, start=0) yields (start, first_item), (start+1, second_item), …",
+        "The first item printed is \"a\"."
+      ],
+      "echo": {
+        "prompt": "What is the first pair from enumerate(\"xy\", start=1)?",
+        "options": [
+          { "id": "a", "text": "(0, \"x\")", "why": "start=1 changes the first counter value to 1." },
+          { "id": "b", "text": "(1, \"x\")", "why": "The counter begins at start, and the first item is \"x\"." },
+          { "id": "c", "text": "(1, \"y\")", "why": "start changes the counter only, not which item comes first." },
+          { "id": "d", "text": "(\"x\", 1)", "why": "enumerate always puts the counter first." }
+        ],
+        "answer": "b"
+      }
+    },
+    {
+      "id": "dict_get",
+      "concept": "dict",
+      "difficulty": 1,
+      "prompt": "What does this print?",
+      "code": "stock = {\"apple\": 3}\nprint(stock.get(\"pear\", 0))",
+      "options": [
+        { "id": "a", "text": "KeyError", "why": "stock[\"pear\"] would raise KeyError. .get() does not." },
+        { "id": "b", "text": "None", "why": ".get() returns None only when you give no default." },
+        { "id": "c", "text": "0", "why": "The key is missing, so .get() returns the default you passed: 0." },
+        { "id": "d", "text": "pear", "why": ".get() returns values, never the key you asked for." }
+      ],
+      "answer": "c",
+      "hints": [
+        "Square brackets and .get() behave differently for a missing key.",
+        "Is \"pear\" in the dict? If not, what did we tell .get() to give back?",
+        "dict.get(key, default) returns default when key is missing.",
+        "No error happens here."
+      ]
+    },
+    {
+      "id": "llm_token",
+      "concept": "tokens",
+      "difficulty": 1,
+      "prompt": "In a language model, what is a token?",
+      "options": [
+        { "id": "a", "text": "One whole sentence", "why": "A sentence is usually many tokens." },
+        { "id": "b", "text": "A chunk of text, often part of a word", "why": "Models read and write text as tokens: short pieces such as a word, part of a word, or punctuation." },
+        { "id": "c", "text": "Always exactly one character", "why": "Most tokens are longer than one character." },
+        { "id": "d", "text": "A password for the API", "why": "That is an API key. A token here is a unit of text." }
+      ],
+      "answer": "b",
+      "hints": [
+        "Think about the unit the model counts when it reads text.",
+        "Prices and context limits are counted in tokens. Is that unit bigger or smaller than a sentence?",
+        "Tokenizer: splits text into tokens, short pieces that map to IDs in the model's vocabulary.",
+        "It is a piece of text."
+      ]
+    },
+    {
+      "id": "temperature",
+      "concept": "sampling",
+      "difficulty": 2,
+      "prompt": "Lowering temperature toward 0 usually makes a model's output…",
+      "options": [
+        { "id": "a", "text": "more random", "why": "Higher temperature adds randomness, not lower." },
+        { "id": "b", "text": "more predictable", "why": "Low temperature makes the model pick its most likely tokens, so answers repeat more." },
+        { "id": "c", "text": "longer", "why": "Length is set by max tokens and the prompt, not by temperature." },
+        { "id": "d", "text": "faster to train", "why": "Temperature is a setting used when generating, not when training." }
+      ],
+      "answer": "b",
+      "hints": [
+        "Temperature controls how bold the model is when it picks the next token.",
+        "At each step the model has a list of likely next tokens. Low temperature: does it pick the safe one or a surprising one?",
+        "temperature: a sampling setting. Near 0 means almost always the most likely token.",
+        "It is about randomness."
+      ]
+    },
+    {
+      "id": "react_loop",
+      "concept": "agents",
+      "difficulty": 3,
+      "prompt": "In a ReAct agent, what happens right after the model chooses an action (a tool call)?",
+      "options": [
+        { "id": "a", "text": "The run ends", "why": "The run ends only when the model gives a final answer." },
+        { "id": "b", "text": "The tool runs and its result goes back to the model as an observation", "why": "ReAct loops: reason, act, observe, then reason again with the new information." },
+        { "id": "c", "text": "The model is retrained on the result", "why": "Agents do not retrain during a run. They only add the result to the context." },
+        { "id": "d", "text": "The user must rewrite the prompt", "why": "The loop runs on its own. The user is not needed between steps." }
+      ],
+      "answer": "b",
+      "hints": [
+        "ReAct = Reason + Act. What does an action produce?",
+        "Picture the loop: think, call a tool, then the model needs to know what the tool said. How does it find out?",
+        "Thought → Action → Observation → Thought … until a Final Answer.",
+        "The loop keeps going."
+      ]
+    }
+  ],
+  "bosses": [
+    {
+      "id": "off_by_one_oni",
+      "name": "The Off-by-One Oni",
+      "kanji": "鬼",
+      "epithet": "Born from every index that ran one step too far.",
+      "habitat": "Loops, slices and the last item of every list.",
+      "weakness": "Count from 0. Stop one before the end.",
+      "tier": "local",
+      "sprite": "oni",
+      "pool": ["idx_last", "range_stop", "slice_end", "len_index", "enumerate_start"]
+    }
+  ]
+}
