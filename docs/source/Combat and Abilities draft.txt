@@ -1,0 +1,536 @@
+# PYTHIMOIRE
+## Combat System & Ability Design Specification
+**Document type:** Game design and implementation instructions  
+**Status:** Draft v0.1  
+**Scope:** Turn-based combat, player classes, fairy companions, abilities, resources, and the Power Amulet.
+
+---
+
+# 1. Design Philosophy
+
+Combat in Pythimoire must reinforce learning rather than turn learning into a decorative quiz.
+
+The player fights by demonstrating knowledge and solving problems. Combat mechanics should reward:
+- Correct understanding.
+- Consistency.
+- Independent problem-solving.
+- Applying knowledge under different conditions.
+- Recovering from mistakes.
+
+The combat system must remain fair to learners of different skill levels.
+
+**Core principles:**
+1. Never make a particular class or fairy mandatory.
+2. Never punish players excessively for requesting educational hints.
+3. Do not equate answering quickly with understanding.
+4. Combat rules should be deterministic and handled by the game engine.
+5. AI may generate questions, explanations, and hints, but must not determine combat outcomes.
+6. Avoid excessive stats, currencies, and ability systems in the first playable version.
+
+# 2. Combat Structure
+
+## 2.1 Basic turn loop
+
+A standard combat encounter follows this sequence:
+
+1. Combat begins.
+2. Player receives an opening question.
+3. The player's class-specific opening ability activates based on the answer.
+4. Player and boss alternate turns.
+5. Player answers a question or uses an available ability.
+6. The game resolves damage, shields, buffs, and other effects.
+7. The boss performs its action if it is able to.
+8. End-of-turn effects and resource recovery are processed.
+9. Repeat until the player or boss is defeated.
+
+The implementation must define one consistent resolution order. Effects must never accidentally trigger twice because of overlapping event handlers.
+
+## 2.2 Basic combat attributes
+
+For the MVP:
+- Player HP.
+- Boss HP.
+- Player damage.
+- Boss damage.
+- Temporary defensive effects.
+- Class-specific effects.
+- Fairy energy.
+- Amulet resonance.
+
+Do not introduce conventional STR, INT, DEX, DEF, equipment stats, or complex attributes yet.
+
+# 3. Player Classes
+
+There are three initial classes: Knight, Mage, and Archer.
+
+Each class must have a recognizable combat identity and a distinct way of responding to questions.
+
+## 3.1 Knight
+
+**Identity:** Defense, counterattacks, and consistency.
+
+### Opening ability: Opening Guard
+- If the player answers the opening question correctly, the Knight performs a preemptive strike dealing 1 damage.
+- The boss is stunned for its next action.
+- While the boss is stunned, the Knight receives one bonus question.
+- Correct answer: deal 2 additional damage.
+- Incorrect answer: no additional damage.
+- The stunned boss cannot counterattack during this bonus action.
+
+The opening stun and bonus action can only activate once per encounter.
+
+### Standard ability: Counter Stance
+- The Knight prepares to counter the boss's next attack.
+- Correctly answering the relevant question executes a successful parry and counterattack.
+- Incorrect answer: the parry fails and the player receives the boss's attack.
+
+The exact counterattack damage should be configurable and balanced through playtesting.
+
+**Design intent:** The Knight rewards reliable understanding and gives defensive players a distinctive playstyle.
+
+## 3.2 Mage
+
+**Identity:** Protection, magical resources, and defensive preparation.
+
+### Opening ability: Frost Shield
+- If the player answers the opening question correctly, gain 2 Frost Shield stacks.
+- Each stack absorbs 1 incoming damage.
+- Maximum opening shield: 2 stacks.
+- Incorrect opening answer: no shield is granted.
+
+Shields should absorb damage before player HP is reduced.
+
+Future Mage abilities may introduce elemental effects or resource interactions, but these are outside the initial implementation scope.
+
+**Design intent:** The Mage provides a forgiving defensive playstyle without making mistakes consequence-free.
+
+## 3.3 Archer
+
+**Identity:** Accuracy, momentum, and consecutive successful attacks.
+
+### Opening ability: Twin Arrow
+- Correct opening answer fires 2 arrows.
+- Each arrow deals 1 damage.
+- Incorrect opening answer does not activate the ability.
+
+### Standard ability: Combo
+- One consecutive correct answer: 1 damage.
+- Two consecutive correct answers: 2 damage.
+- Three or more consecutive correct answers: 3 damage per successful attack.
+- Incorrect answer resets the combo.
+
+Combo damage is capped at 3.
+
+**Design intent:** The Archer rewards consistency while preventing unlimited damage scaling.
+
+# 4. Boss Design
+
+Bosses should test different forms of understanding rather than simply having larger HP pools.
+
+Potential boss archetypes:
+
+| Boss | Mechanic | Learning skill tested |
+|---|---|---|
+| Iron Golem | Defensive challenge | Consistency and accuracy |
+| Frost Wraith | Resource pressure | Planning and resource management |
+| Phantom Archer | Accuracy challenge | Precision and avoiding mistakes |
+
+Bosses should eventually support different question types:
+- Multiple choice.
+- Code completion.
+- Debugging.
+- Code ordering.
+- Output prediction.
+- Practical coding challenges.
+
+Do not make every encounter an ordinary multiple-choice quiz with animated damage.
+
+Bosses should have distinct mechanics and readable telegraphs so players can understand why they succeed or fail.
+
+Classes must remain viable against all boss archetypes.
+
+# 5. Fairy Companions
+
+The player can choose one guiding fairy.
+
+Initial fairies:
+
+| Fairy | Domain | Combat identity |
+|---|---|---|
+| Lumi | Light and Hope | Survival and restoration |
+| Tsubaki | Spirit and Resolve | Offense and partnership |
+| Noctis | Mind and Insight | Analysis and precision |
+
+Fairy personality must not affect the correctness or quality of educational assistance.
+
+Their dialogue, presentation, and ability effects may differ, but all players must have access to equivalent learning support.
+
+## 5.1 Fairy Energy
+
+Each fairy begins combat with 3 energy.
+
+Rules:
+- Maximum energy: 3.
+- Requesting a hint costs 1 energy.
+- Energy is spent only when a hint or ability is actually activated.
+- When energy reaches 0, the fairy enters recovery.
+- During recovery, the fairy regenerates 1 energy per completed combat turn.
+- The fairy becomes available again when energy reaches 3.
+
+The game must clearly communicate:
+- Current energy.
+- Whether the fairy is available.
+- Whether the fairy is recovering.
+- Remaining recovery turns, where applicable.
+
+Do not make players feel discouraged from requesting hints merely because they might lose access to a powerful ability.
+
+## 5.2 Progressive Hint System
+
+Fairy assistance should use progressive hints:
+
+| Level | Assistance |
+|---|---|
+| 0 | No intervention |
+| 1 | Gentle nudge |
+| 2 | Conceptual guidance |
+| 3 | Toy example or partial scaffold |
+| 4 | Full explanation or solution |
+
+Players can request additional help at any time.
+
+Hint usage must not erase progress or prevent the player from learning.
+
+Record the level of assistance used separately from the player's combat result and mastery status.
+
+Independent success is stronger evidence of mastery than success after receiving a full solution.
+
+# 6. Fairy Abilities
+
+Each fairy has a unique active ability.
+
+The exact energy cost, cooldown, and activation timing must be configurable. These values require balancing before release.
+
+## 6.1 Lumi: Light and Hope
+
+**Visual identity:** Golden light, radiant wings, sunbursts, glowing flowers, and warm magical effects.
+
+### Active ability: Dawn's Embrace
+
+Lumi surrounds the player with protective light.
+
+Effect:
+- When the player would receive lethal damage, prevent defeat.
+- Leave the player at 1 HP.
+- Restore 1 HP at the beginning of each of the next two player turns.
+- Activate once per encounter.
+- Lumi enters a 4-turn recovery period afterward.
+
+Suggested dialogue:
+
+"Even the longest night must yield to dawn."
+
+### Alternative abilities for future consideration
+
+**Celestial Flare**
+- Reveals the next boss mechanic.
+- The player's next successful answer deals +2 damage.
+- Once per encounter.
+
+**Everlasting Radiance**
+- Restores 2 HP.
+- Removes one negative combat effect.
+- Cannot exceed maximum HP.
+
+**Moment of Clarity**
+- Reveals a conceptual clue to the current question.
+- Gives the player one additional turn before the boss attacks.
+- Does not reveal the correct answer.
+
+These are alternative designs, not additional abilities to implement simultaneously.
+
+## 6.2 Tsubaki: Spirit and Resolve
+
+**Visual identity:** Crimson petals, spectral companion, blooming energy, and elegant spirit effects.
+
+### Active ability: Phantom Partner
+
+Tsubaki manifests a spectral version of herself to fight alongside the player.
+
+Effect:
+- Successful attacks gain +1 damage.
+- Each successful attack restores 1 player HP.
+- Maximum healing per activation: 2 HP.
+- Duration: 2 player turns.
+
+Suggested dialogue:
+
+"Don't misunderstand! I'm only helping because you would be hopeless without me!"
+
+The healing limit is important. Without it, Tsubaki could become excessively powerful in encounters with many low-damage attacks.
+
+## 6.3 Noctis: Mind and Insight
+
+**Visual identity:** Deep blue, stars, geometric runes, floating calculations, and cool magical effects.
+
+### Active ability: Mind Acceleration
+
+Noctis accelerates the player's analytical thinking.
+
+Effect:
+- Removes one incorrect answer option from a multiple-choice question.
+- Provides a subtle conceptual clue for the next question.
+- Duration: 2 player turns.
+
+Noctis must not reveal the correct answer directly.
+
+The ability should only remove an option that has been validated as incorrect. It must never accidentally eliminate the correct option.
+
+Suggested dialogue:
+
+"Think carefully. The answer is already within the information provided."
+
+# 7. The Power Amulet
+
+**Domain:** Time, reversal, and second chances.
+
+The Amulet is a separate artifact rather than another fairy ability.
+
+Its unique power is time reversal. It should not overlap with Lumi's light-based protection.
+
+## 7.1 Amulet Resonance
+
+The Amulet stores excess power generated during combat.
+
+The initial design separates two systems:
+
+**Fairy Energy**
+- Used for hints and fairy abilities.
+- Recovers during combat.
+- Must not discourage educational assistance.
+
+**Amulet Resonance**
+- Accumulates independently.
+- Can receive a small bonus from independent correct answers.
+- Does not lose progress when players request hints.
+- Eventually unlocks the Amulet's hidden blessing.
+
+The exact resonance threshold and gain rate remain configurable.
+
+The Amulet's hidden ability should be discovered through gameplay rather than fully explained in the initial tutorial.
+
+However, players should still be able to understand that the Amulet is charging.
+
+## 7.2 Hidden Blessing: Chrono Reversal
+
+When the player receives lethal damage, the Amulet reverses the player's defeat.
+
+Effect:
+- Automatically activates when the player would otherwise be defeated.
+- Restores the player to 50% maximum HP.
+- Restores the fairy's energy to full.
+- Puts the fairy into a 4-turn recovery period.
+- Activates only once per encounter.
+- Does not reduce or reset the boss's HP.
+
+Suggested dialogue:
+
+"Time... has not yet reached its end."
+
+The Amulet should feel like a rare second chance, not an unlimited source of healing.
+
+## 7.3 Interaction with Lumi
+
+Lumi's Dawn's Embrace and the Amulet's Chrono Reversal are separate defensive layers.
+
+Suggested priority:
+1. Resolve ordinary defensive effects.
+2. Check whether Lumi's Dawn's Embrace is available.
+3. If unavailable or already used, check whether Chrono Reversal is ready.
+4. If neither is available, defeat the player.
+
+Both effects must be once per encounter.
+
+Their priority must be consistent and communicated through combat feedback.
+
+# 8. Combat and Ability Resolution
+
+The combat engine should use deterministic state transitions.
+
+Recommended event sequence:
+
+1. PLAYER_TURN_STARTED
+2. PLAYER_REQUESTS_HINT
+3. FAIRY_ENERGY_SPENT
+4. PLAYER_ANSWERS
+5. ANSWER_VALIDATED
+6. CLASS_ABILITY_RESOLVED
+7. FAIRY_ABILITY_RESOLVED
+8. DAMAGE_CALCULATED
+9. DEFENSIVE_EFFECTS_APPLIED
+10. PLAYER_HP_UPDATED
+11. BOSS_ACTION_RESOLVED
+12. LETHAL_DAMAGE_CHECKED
+13. AMULET_EFFECT_CHECKED
+14. END_OF_TURN_EFFECTS
+15. FAIRY_RECOVERS
+16. AMULET_RESONANCE_UPDATED
+17. NEXT_TURN_STARTED
+
+This is a proposed event model. The implementation may reorganize internal events as long as the same gameplay rules and resolution order are preserved.
+
+Important safeguards:
+- A single answer must not resolve twice.
+- A once-per-encounter ability must not reactivate after a state update.
+- Damage cannot reduce HP below zero unless a specific effect requires an intermediate lethal-damage check.
+- Healing cannot exceed maximum HP.
+- Shield stacks cannot become negative.
+- Recovery timers must decrement exactly once per completed turn.
+- A stunned boss must not execute its normal action.
+- An incorrect answer must correctly reset Archer's combo.
+- A boss defeat must end combat before unnecessary subsequent actions execute.
+
+# 9. Suggested Data Structures
+
+Use explicit state rather than inferring ability status from UI elements.
+
+Example TypeScript draft:
+
+```ts
+type PlayerClass = "knight" | "mage" | "archer";
+
+type FairyName = "lumi" | "tsubaki" | "noctis";
+
+type FairyState = "awake" | "recovering";
+
+interface Fairy {
+  name: FairyName;
+  energy: number;
+  maxEnergy: number;
+  state: FairyState;
+  recoveryTurnsRemaining: number;
+  activeAbilityTurnsRemaining: number;
+  abilityUsed: boolean;
+}
+
+interface Amulet {
+  resonance: number;
+  resonanceThreshold: number;
+  blessingReady: boolean;
+  blessingUsed: boolean;
+}
+
+interface PlayerCombatState {
+  hp: number;
+  maxHp: number;
+  playerClass: PlayerClass;
+  shieldStacks: number;
+  comboCount: number;
+  openingAbilityUsed: boolean;
+}
+
+interface BossCombatState {
+  hp: number;
+  maxHp: number;
+  isStunned: boolean;
+  nextAction: string;
+}
+
+interface CombatState {
+  turn: number;
+  player: PlayerCombatState;
+  boss: BossCombatState;
+  fairy: Fairy;
+  amulet: Amulet;
+  combatEnded: boolean;
+}
+```
+
+These are initial interface examples, not a mandatory final schema. The implementation should avoid duplicate or redundant state and use a single source of truth.
+
+# 10. Balance and Fairness Requirements
+
+Before adding equipment, levels, or additional stats:
+
+- Test all three classes against multiple boss archetypes.
+- Test all three fairies with all three classes.
+- Check whether one combination is consistently stronger.
+- Ensure no class is required to defeat a particular boss.
+- Ensure hint usage does not make a player significantly weaker in the long run.
+- Check whether defensive abilities make encounters unnecessarily long.
+- Check whether Archer's combo is too punishing for difficult questions.
+- Check whether Knight's counterattack has enough reward to justify its risk.
+- Check whether Mage's shields make the opening question disproportionately important.
+- Ensure the Amulet does not create effectively infinite survival.
+
+A full class/fairy combination matrix should eventually be tested: 3 classes × 3 fairies = 9 combinations.
+
+# 11. MVP Implementation Scope
+
+Implement only:
+
+**Classes**
+- Knight: Opening Guard and Counter Stance.
+- Mage: Frost Shield.
+- Archer: Twin Arrow and Combo.
+
+**Fairies**
+- Lumi: Dawn's Embrace.
+- Tsubaki: Phantom Partner.
+- Noctis: Mind Acceleration.
+
+**Shared systems**
+- 3-point Fairy Energy.
+- Hint cost of 1 energy.
+- Recovery of 1 energy per completed turn.
+- Amulet Resonance.
+- Chrono Reversal.
+- Once-per-encounter limits.
+- Combat state and event resolution.
+
+Do not implement yet:
+- Conventional character attributes.
+- Equipment stat modifiers.
+- Complex skill trees.
+- Fairy leveling systems.
+- Multiple simultaneous fairy companions.
+- Numerous additional currencies.
+- Randomly generated combat effects.
+
+The goal is to create a small but complete combat prototype before expanding the system.
+
+# 12. Open Design Decisions
+
+These values require explicit decisions or playtesting:
+
+1. Base player HP and boss HP.
+2. Base boss damage.
+3. Knight counterattack damage.
+4. Whether class abilities consume turns or activate automatically.
+5. Whether fairy active abilities cost energy, and their exact costs.
+6. Whether a fairy ability shares the same recovery system as hints.
+7. Exact timing of fairy energy recovery.
+8. Exact Amulet resonance gain and threshold.
+9. Whether Chrono Reversal requires full resonance before combat or can charge during combat.
+10. Whether Lumi's Dawn's Embrace and Chrono Reversal can both activate in the same encounter.
+11. Exact duration and timing of Tsubaki's healing and damage bonuses.
+12. Exact timing of Noctis's two-turn effect.
+13. Boss telegraph and question-generation rules.
+
+Do not silently invent final values for these decisions. Use configuration values and keep them easy to adjust.
+
+# 13. Final Design Direction
+
+Pythimoire's combat should feel like a tactical learning adventure.
+
+- Knight survives through discipline.
+- Mage survives through preparation.
+- Archer thrives through consistency.
+- Lumi protects the light of the journey.
+- Tsubaki fights beside the player.
+- Noctis reveals the logic hidden beneath uncertainty.
+- The Amulet grants a second chance when the journey seems to end.
+
+Every ability should reinforce a different learning or combat behavior.
+
+**The ultimate objective is not to make the player grind questions until the boss dies. It is to make the player feel that their growing knowledge is what makes them stronger.**
