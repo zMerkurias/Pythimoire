@@ -1,67 +1,45 @@
-# Pythimoire devlog
+# Devlog
 
-Newest entry first.
+Newest first.
 
-## 2026-11-15: source re-read and reference study
-
-**Done**
-- Re-read all three `.docx` sources. `Potential update.docx` has the same text as `Pythimoire TBA.docx`, so it adds no new requirements. `Grimoire of AI.docx` is unchanged.
-- Studied a third-party game build (kept in git-ignored `ref/`); its write-up was later removed from the repo.
-- Folded its 15 takeaways into `PIPELINE.md` (schema per kind, event bus, locale keys, asset credits, dev switches, save safety, safe updates, reward cards, fusion, boss phases) and `IDEAS.md`.
-
-**Decided**
-| Topic | Decision |
-|---|---|
-| Reference assets | None of its art, sound, text or numbers are used. |
-| Gacha, time pressure | Rejected (conflicts #4, #6). |
-| Runtime code download | Not without a signature. |
+## 2026-11-17: combat direction and doc reset
+- Added the combat and abilities direction (3 classes, 3 fairies, fairy energy, Power Amulet, boss telegraphs).
+- Wrote `BRIEF`, `PRD`, `COMBAT`, `FLOWCHARTS`, `WIREFRAMES`, `WORKFLOW`; rewrote `PIPELINE`, `IDEAS`, `README`.
+- Phases re-cut: combat prototype is now P3, before the alpha shell.
+- Removed personal and prototype-specific notes from the docs.
+- Spec gaps found in the combat draft are listed in `COMBAT.md` open decisions (recovery model, Mage standard ability, missing Lumi step in the event order).
 
 ## 2026-11-15: project start
+- Standalone project; planning docs and reference study written.
+- Decided: offline PWA first (mobile wrapper later), closed alpha, free-tier sync behind an adapter, private repo, content in English with EN/VI interface.
 
-**Done**
-- Started Pythimoire as a standalone project, separate from the private Study Book.
-- Read the master spec, the friends brief and the Study Book hand-over.
-- Wrote `PIPELINE.md`, `IDEAS.md`, this log and `README.md`.
+## Open
+- Pick sync backend and invite gate; check free-tier limits.
+- Name check (PSF trademark, clashes, domain).
+- Licence check for every art, font and sound asset.
+- Choose open sources for the core sample pack.
+- Resolve COMBAT open decisions 1–8 (P3).
 
-**Decided**
-| Topic | Decision |
-|---|---|
-| Platform v1 | Web app (offline PWA), built so it can be wrapped as a mobile app later (Capacitor). No desktop app. |
-| Access | Closed alpha: only you and invited people. |
-| Sync | Free-tier hosted sync for testing, behind a swappable adapter so a serious backend can replace it later. |
-| Code and content | Private, all rights reserved. Private repo. |
-| Time | No fixed hours: build only when the week's lab is done and Claude quota is left over. Phases are sized in sessions. |
-| Language | Default kept: content in English; interface EN + VI as in the prototype. |
-
-**Open**
-- Choose and set up the sync backend (Supabase free tier suggested) and the invite gate; check free-tier limits.
-- Name check: PSF "Python" trademark policy, clashes with existing products, domain.
-- License check of prototype assets (ninja art, fonts, sounds) before any invite.
-- Which open sources to use for core content (check each license).
-
-## Phase checklists
+## Checklists
 
 ### P0 Foundation
-- [x] Planning docs written
-- [x] Key decisions recorded
-- [x] Git repo initialised, docs committed
-- [ ] Private GitHub repo created and pushed (your call)
+- [x] Planning docs, decisions, git repo
+- [ ] Private GitHub repo pushed
 
-### P1 Engine extraction (next)
-- [ ] Write the content-pack schema (`manifest.json`, trials, echoes, quests, foes, codex, tomes) from the prototype's formats
-- [ ] Python validator: one schema per kind, denylist scan, `CREDITS.md` check per asset folder (stdlib only)
-- [ ] `events.js` event bus; Chronicle subscribes to selected events
-- [ ] Locale-key CSV (`kind.id.field`, EN + VI) and `t(key, fallback)`
-- [ ] Save safety: `schema_version`, migrations with backup, last-good copy, sanitized loads, `?nosave`
-- [ ] `?dev=1` switches (jump to rank, preload pack, set echo due dates)
-- [ ] Self-written core sample pack, ~30 questions with echoes, no course content
-- [ ] Engine skeleton: ES modules; game logic kept apart from the page
-- [ ] Port Trials + echoes
-- [ ] Port Quests + XP + ranks
-- [ ] Port Oracle/Tomes quick-read and the Codex
-- [ ] Port Bestiary and Secret Scrolls
-- [ ] Port themes and EN/VI strings
-- [ ] Build script: pack + engine → one offline page
-- [ ] `node --test` unit tests for XP and echo rules
-- [ ] Private overlay: load a pack from a local path that is git-ignored
-- [ ] Exit check: everything above runs offline from one page; validator passes; repo holds no course content
+### P1 Learning core
+- [ ] Pack schemas (one per kind) and `manifest.json`
+- [ ] Validator: schemas, denylist, `CREDITS.md`
+- [ ] `events.js`, locale CSV + `t()`, save safety, `?dev=1`, `?nosave`
+- [ ] Sample pack (~30 questions, self-written)
+- [ ] Trials + echoes · Quests + XP + ranks · Codex · Bestiary · Secret Scrolls · themes + EN/VI
+- [ ] Build script: engine + pack → one offline page
+- [ ] `node --test` for XP and echo rules
+- [ ] Exit check: runs offline; validator passes
+
+### P3 Combat prototype
+- [ ] `CombatState` + event-order resolver + seeded log
+- [ ] Classes: Knight, Mage, Archer
+- [ ] Fairies: Lumi, Tsubaki, Noctis; energy and recovery
+- [ ] Amulet resonance + Chrono Reversal
+- [ ] One boss with telegraph
+- [ ] Invariant tests; 9-combo sim; open decisions resolved
