@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#120f24">
+<title>Pythimoire Demo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--ink:#fff6e0;--dim:#b8b0d8;--bg:#120f24;--panel:#1d1838ee;--line:#4b3a8f;--gold:#f2c94c;--good:#8ccf63;--bad:#e2585e;--noc:#b8a6ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.4 Georgia,"Times New Roman",serif;overflow:hidden;touch-action:manipulation;user-select:none}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+.ov{position:fixed;pointer-events:none}
+#hud{top:8px;left:8px;right:8px;display:flex;gap:8px;justify-content:space-between;align-items:flex-start;font-size:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 9px;pointer-events:auto}
+#quest b{color:var(--gold)} #quest .done{color:var(--good);text-decoration:line-through}
+#quest div{white-space:nowrap}
+#btns{display:flex;gap:6px}
+button{font:inherit;color:var(--ink);background:#2b2452;border:1px solid var(--line);border-radius:5px;padding:6px 10px;cursor:pointer;pointer-events:auto}
+button:hover:not(:disabled){background:#3a3070;border-color:var(--noc)}
+button:disabled{opacity:.45;cursor:default}
+#bubble{left:50%;transform:translateX(-50%);top:62px;max-width:min(520px,92vw);display:none;border-color:var(--noc)}
+#bubble .who{color:var(--noc);font-weight:bold;margin-right:4px}
+#prompt{left:50%;transform:translateX(-50%);bottom:110px;display:none;color:var(--gold)}
+#panel{left:50%;transform:translateX(-50%);bottom:8px;width:min(720px,96vw);display:none;pointer-events:auto}
+#panel .meta{display:flex;justify-content:space-between;color:var(--dim);font-size:12px;margin-bottom:4px;gap:6px;flex-wrap:wrap}
+#qtext{font-family:Consolas,Menlo,monospace;white-space:pre-wrap;font-size:14px;margin:4px 0 8px;color:#fff}
+#opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#opts button{text-align:left;font-family:Consolas,Menlo,monospace;font-size:13px}
+#opts button.gone{opacity:.25;text-decoration:line-through}
+#opts button.right{border-color:var(--good);background:#244a2c}
+#opts button.wrong{border-color:var(--bad);background:#4a2430}
+#acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+#why{margin-top:6px;font-size:13px;color:var(--dim);display:none}
+#why b{color:var(--ink)}
+.pips span{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3a3460;margin-right:2px;border:1px solid var(--noc)}
+.pips span.on{background:var(--noc)}
+#res{display:inline-block;width:60px;height:7px;background:#3a3460;border-radius:4px;overflow:hidden;vertical-align:middle}
+#res i{display:block;height:100%;background:linear-gradient(90deg,#f2c94c,#fff6e0);width:0}
+#screen{inset:0;display:flex;align-items:center;justify-content:center;background:#0b0918cc;pointer-events:auto}
+#screen .card{max-width:min(560px,92vw);padding:18px 22px;text-align:center}
+#screen h1{margin:0 0 4px;letter-spacing:2px;color:var(--gold);font-size:28px}
+#screen h2{margin:0 0 8px;color:var(--gold)}
+#screen p{color:var(--dim);margin:6px 0}
+#screen table{margin:8px auto;border-collapse:collapse;font-size:13px;text-align:left}
+#screen td{padding:2px 8px;border-bottom:1px solid #2b2452}
+#log{right:8px;bottom:8px;width:230px;max-height:40vh;overflow:auto;font:10px/1.35 Consolas,monospace;color:var(--dim);display:none;pointer-events:auto}
+#touch{left:8px;bottom:8px;display:none;gap:8px}
+#touch button{width:56px;height:56px;font-size:22px;border-radius:50%}
+@media (pointer:coarse){#touch{display:flex}}
+@media (max-width:600px){#opts{grid-template-columns:1fr}#log{display:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="c" width="320" height="180"></canvas></div>
+<div id="hud" class="ov">
+  <div id="quest" class="card"></div>
+  <div id="btns"><button id="bLog" title="Chronicle (engine events)">📜</button><button id="bSnd" title="Sound">🔇</button></div>
+</div>
+<div id="bubble" class="ov card"></div>
+<div id="prompt" class="ov card"></div>
+<div id="panel" class="ov card">
+  <div class="meta"><span id="mLeft"></span><span id="mRight"></span></div>
+  <div id="qtext"></div>
+  <div id="opts"></div>
+  <div id="why"></div>
+  <div id="acts">
+    <button id="bHint">✦ Ask Noctis (1)</button>
+    <button id="bMind">◈ Mind Acceleration (2)</button>
+    <span style="flex:1"></span>
+    <span class="card" style="padding:4px 8px;font-size:12px">Noctis <span class="pips" id="pips"></span> <span id="fstate"></span></span>
+    <span class="card" style="padding:4px 8px;font-size:12px" title="Something hums in your amulet…">Amulet <span id="res"><i></i></span></span>
+    <button id="bNext" style="display:none">Continue ▸</button>
+  </div>
+</div>
+<div id="log" class="ov card"></div>
+<div id="touch" class="ov"><button id="tL">◀</button><button id="tR">▶</button><button id="tA">✦</button></div>
+<div id="screen" class="ov"></div>
+<script src="game.js"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>

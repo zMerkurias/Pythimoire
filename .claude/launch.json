@@ -4,8 +4,23 @@
     {
       "name": "prototypes",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["prototypes/serve.py", "5175"],
+      "runtimeArgs": [
+        "prototypes/serve.py",
+        "5175"
+      ],
       "port": 5175
+    },
+    {
+      "name": "demo",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5180",
+        "--directory",
+        "demo"
+      ],
+      "port": 5180
     }
   ]
 }
