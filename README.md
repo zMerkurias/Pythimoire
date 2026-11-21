@@ -1,25 +1,23 @@
 # Pythimoire
 
-**Python + Grimoire.** A fantasy-RPG study companion for hard technical courses, aimed at learners without a computer-science background. You play a ninja apprentice whose grimoire fills up as you learn: quests break labs into steps, trials test understanding, monsters stand for your recurring mistakes, and secret scrolls check that you can use an idea in a new setting. Learning comes first; the game supports it.
+**Python + Grimoire.** A fantasy-RPG study companion for hard technical courses. Classic fantasy with a sci-fi and astronomy edge: quests break labs into steps, trials test understanding, bosses are fought with knowledge, fairies give hints, and your grimoire records what you can really do.
 
-## Status
-
-Planning only. No product code yet. Closed alpha (invite only), private, all rights reserved.
-
-## How it relates to the Study Book
-
-- The **Study Book** is the author's private lab book for one university AI course. It is the working prototype and stays private and separate.
-- **Pythimoire** is the general product built from what the prototype proved. It has its own engine and only open or self-written content.
-- Course materials and personal data from the Study Book never enter this repo. They can be loaded on your own machine as a private overlay pack.
+**Status:** planning; no product code yet. Closed alpha (invite only), private, all rights reserved.
 
 ## Docs
-
-| File | What it covers |
+| File | Purpose |
 |---|---|
-| [docs/PIPELINE.md](docs/PIPELINE.md) | Architecture, phases with exit criteria, content and test pipelines, release steps |
-| [docs/IDEAS.md](docs/IDEAS.md) | Feature list by priority, learning value of each, conflicts and cost flags |
+| [docs/BRIEF.md](docs/BRIEF.md) | What the game is: pillars, core and sub gameplay |
+| [docs/PRD.md](docs/PRD.md) | MVP requirements with acceptance lines |
+| [docs/COMBAT.md](docs/COMBAT.md) | Classes, fairies, Amulet, bosses, resolution order, config, open decisions |
+| [docs/FLOWCHARTS.md](docs/FLOWCHARTS.md) | Learning loop, hint ladder, combat turn, screen map |
+| [docs/WIREFRAMES.md](docs/WIREFRAMES.md) | Screen layouts |
+| [docs/PIPELINE.md](docs/PIPELINE.md) | Architecture, phases and exit criteria, content/test/release pipelines |
+| [docs/WORKFLOW.md](docs/WORKFLOW.md) | Feature loop, definition of done, branching |
+| [docs/IDEAS.md](docs/IDEAS.md) | Backlog and design conflicts |
 | [docs/DEVLOG.md](docs/DEVLOG.md) | Dated log and phase checklists |
-| [docs/context-from-study-book.md](docs/context-from-study-book.md) | Hand-over from the prototype |
-| `docs/source/` | Original spec and friends brief (.docx) |
+| `docs/source/` | Raw design drafts |
+| [docs/REFERENCE-ash-of-light.md](docs/REFERENCE-ash-of-light.md) | Reference study: art style, boss feedback, engine direction |
+| [docs/PROMPT-spell-effects.md](docs/PROMPT-spell-effects.md) | Internal build notes |
 
-`ref/` holds third-party reference builds for study only. It is git-ignored and never committed.
+`ref/` holds third-party reference builds for study only; it is git-ignored.
