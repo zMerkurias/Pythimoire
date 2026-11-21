@@ -1,4 +1,4 @@
-// Engine rules, run with: node --test prototype/tests
+// Engine rules, run with: node --test prototypes/tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

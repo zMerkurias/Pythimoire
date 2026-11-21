@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-11-22: audit and P3 combat engine foundation
+- `docs/AUDIT.md`: repository audit, PRD gap matrix and decision log. Added `CLAUDE.md`.
+- `prototypes/engine/combat.js`: pure, seeded `CombatState` engine with `startCombat` / `step`. Ordered events with stable ids follow COMBAT's event order. It covers Archer (Twin Arrow, Combo), Noctis (hints, energy, recovery, Mind Acceleration), the Amulet (resonance, Chrono Reversal), one boss with a telegraphed cycle, echoes and the rematch-misses-first rule. Other classes and fairies are refused until their open decisions are settled.
+- `prototypes/content/combat-fixture.json`: numbers for open decisions 1, 3, 4, 7 and 8, labeled as a test fixture, not canon.
+- `prototypes/tests/combat.test.mjs`: 26 tests, covering determinism, no input mutation, event order, answer-once, Twin Arrow/Combo, boss-0-stops, stun, shield, armor, HP bounds over 200 seeded fights, Noctis never removing the answer, energy/recovery, Chrono once, resonance, echoes and rematch. A mutation check showed each invariant test fails when its rule is broken.
+- Demo now consumes the engine (served from the repo root; `?seed=` replays a fight). Fixes: echoes had the original question's whys; the defeat screen promised a rematch with misses first, which the code did not do; one fight could mark a concept "mastered".
+- Still open: the 8 COMBAT decisions; Knight, Mage, Lumi and Tsubaki; the 9-combo balance sim.
+
 ## 2026-11-17: combat direction and doc reset
 - Added the combat and abilities direction (3 classes, 3 fairies, fairy energy, Power Amulet, boss telegraphs).
 - Wrote `BRIEF`, `PRD`, `COMBAT`, `FLOWCHARTS`, `WIREFRAMES`, `WORKFLOW`; rewrote `PIPELINE`, `IDEAS`, `README`.
@@ -37,9 +45,9 @@ Newest first.
 - [ ] Exit check: runs offline; validator passes
 
 ### P3 Combat prototype
-- [ ] `CombatState` + event-order resolver + seeded log
-- [ ] Classes: Knight, Mage, Archer
-- [ ] Fairies: Lumi, Tsubaki, Noctis; energy and recovery
-- [ ] Amulet resonance + Chrono Reversal
-- [ ] One boss with telegraph
-- [ ] Invariant tests; 9-combo sim; open decisions resolved
+- [x] `CombatState` + event-order resolver + seeded log (`prototypes/engine/combat.js`)
+- [ ] Classes: Knight, Mage, Archer (Archer done)
+- [ ] Fairies: Lumi, Tsubaki, Noctis; energy and recovery (Noctis + shared energy/recovery done)
+- [x] Amulet resonance + Chrono Reversal (fixture values)
+- [x] One boss with telegraph (Iron Golem, fixture cycle)
+- [ ] Invariant tests (done for the implemented scope); 9-combo sim; open decisions resolved

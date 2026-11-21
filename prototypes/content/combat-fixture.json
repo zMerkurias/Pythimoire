@@ -1,0 +1,22 @@
+{
+  "_status": "TEST FIXTURE - not canon. These values fill COMBAT.md open decisions 1, 3, 4, 7 and 8 (and the Archer combo-after-opening question) for prototyping only. Update docs/COMBAT.md before treating any of them as shipping rules.",
+  "player": { "hp": 12 },
+  "fairy": { "energyMax": 3, "hintCost": 1, "recoveryPerTurn": 1, "freeLevelsWhileRecovering": 2 },
+  "noctis": { "abilityCost": 2, "durationTurns": 2 },
+  "archer": { "twinArrows": 2, "arrowDamage": 1, "comboCap": 3, "openingStartsCombo": true },
+  "amulet": { "threshold": 3, "gainPerAnswer": 1, "independentBonus": 1, "revivePct": 0.5, "restTurns": 4 },
+  "echo": { "delayTurns": 2 },
+  "bosses": {
+    "iron_golem": {
+      "name": "Iron Golem",
+      "hp": 13,
+      "armorMinDamage": 1,
+      "actions": [
+        { "id": "fist", "name": "Stone Fist", "damage": 2, "tell": "raises a fist" },
+        { "id": "fortify", "name": "Fortify", "damage": 0, "armor": 1, "tell": "hardens its shell (next hit -1)" },
+        { "id": "fist", "name": "Stone Fist", "damage": 2, "tell": "raises a fist" },
+        { "id": "quake", "name": "Quake", "damage": 3, "tell": "charges a quake" }
+      ]
+    }
+  }
+}

@@ -1,5 +1,5 @@
 // Pythimoire gameplay demo: one stage, Archer + Noctis vs Iron Golem. Vanilla JS, no deps.
-'use strict';
+import { startCombat as engineStart, step } from '../prototypes/engine/combat.js';
 const W = 320, H = 180, GROUND = 150, STAGE_W = 960;
 const $ = (id) => document.getElementById(id);
 const cv = $('c'), ctx = cv.getContext('2d');
@@ -62,56 +62,66 @@ $('bLog').onclick = () => { const l = $('log'); l.style.display = l.style.displa
 
 // ---------- content: original Python questions; every option has a "why" ----------
 const Q = [
-  { c: 'Lists', q: 'x = [1, 2, 3]\nx.append(4)\nprint(len(x))', o: ['3', '4', '5', 'Error'], a: 1,
+  { id: 'lists', c: 'Lists', q: 'x = [1, 2, 3]\nx.append(4)\nprint(len(x))', o: ['3', '4', '5', 'Error'], a: 1,
     why: ['append adds an item, so the length grows past 3.', 'append adds one item: 3 + 1 = 4.', 'Only one item was appended, not two.', 'append is a valid list method; no error.'],
     h: ['What does append do to the list?', 'Lists grow by one item for each append call.', 'Toy: y = []; y.append(9) → len(y) is 1.', 'x becomes [1, 2, 3, 4]; len counts 4 items.'],
     clue: 'Count the items after the change, not before.',
-    e: { q: 'bag = ["map"]\nbag.append("rope")\nprint(len(bag))', o: ['1', '2', '3', '"rope"'], a: 1 } },
-  { c: 'Indexing', q: 'word = "python"\nprint(word[1])', o: ["'p'", "'y'", "'t'", 'IndexError'], a: 1,
+    e: { q: 'bag = ["map"]\nbag.append("rope")\nprint(len(bag))', o: ['1', '2', '3', '"rope"'], a: 1,
+      why: ["append added \"rope\", so the list grew past 1.", "One item plus one appended item: 2.", "Only one item was appended, not two.", "len returns a count, not the last item."] } },
+  { id: 'indexing', c: 'Indexing', q: 'word = "python"\nprint(word[1])', o: ["'p'", "'y'", "'t'", 'IndexError'], a: 1,
     why: ["'p' is word[0]; indexes start at 0.", 'Index 1 is the second character: y.', "'t' is word[2].", 'Index 1 exists in a 6-letter string.'],
     h: ['Where does Python start counting?', 'Indexes are zero-based: the first item is [0].', 'Toy: "abc"[0] is "a", "abc"[1] is "b".', 'p=0, y=1, so word[1] is "y".'],
     clue: 'The first letter has index zero.',
-    e: { q: 'spell = "rune"\nprint(spell[1])', o: ["'r'", "'u'", "'n'", "'e'"], a: 1 } },
-  { c: 'range', q: 'print(list(range(2, 8, 2)))', o: ['[2, 4, 6, 8]', '[2, 4, 6]', '[2, 3, 4, 5, 6, 7]', '[4, 6, 8]'], a: 1,
+    e: { q: 'spell = "rune"\nprint(spell[1])', o: ["'r'", "'u'", "'n'", "'e'"], a: 1,
+      why: ["'r' is spell[0]; indexes start at 0.", "Index 1 is the second character: u.", "'n' is spell[2].", "'e' is spell[3], the last character."] } },
+  { id: 'range', c: 'range', q: 'print(list(range(2, 8, 2)))', o: ['[2, 4, 6, 8]', '[2, 4, 6]', '[2, 3, 4, 5, 6, 7]', '[4, 6, 8]'], a: 1,
     why: ['The stop value 8 is never included.', 'Start 2, step 2, stop before 8: 2, 4, 6.', 'The step is 2, so it skips odd numbers.', 'It starts at 2, not 4.'],
     h: ['Is the stop value included?', 'range(start, stop, step) stops before stop.', 'Toy: range(0, 5, 2) → 0, 2, 4.', '2, 4, 6; the next would be 8 = stop, so it ends.'],
     clue: 'The stop number is a wall, not a door.',
-    e: { q: 'print(list(range(1, 7, 3)))', o: ['[1, 4, 7]', '[1, 4]', '[3, 6]', '[1, 3, 6]'], a: 1 } },
-  { c: 'Types', q: 'print(type(3 / 2))', o: ["<class 'int'>", "<class 'float'>", "<class 'str'>", "<class 'tuple'>"], a: 1,
+    e: { q: 'print(list(range(1, 7, 3)))', o: ['[1, 4, 7]', '[1, 4]', '[3, 6]', '[1, 3, 6]'], a: 1,
+      why: ["7 is the stop value, so it is never included.", "Start 1, step 3: 1, 4; the next would be 7 = stop, so it ends.", "It starts at 1, not 3.", "The step is 3, so after 1 comes 4, not 3."] } },
+  { id: 'types', c: 'Types', q: 'print(type(3 / 2))', o: ["<class 'int'>", "<class 'float'>", "<class 'str'>", "<class 'tuple'>"], a: 1,
     why: ['/ always returns a float; // is floor division.', '3 / 2 is 1.5, a float.', 'No strings here.', 'No comma, so no tuple.'],
     h: ['What is 3 / 2 exactly?', 'True division / always gives a float.', 'Toy: 4 / 2 → 2.0 (still a float).', '3 / 2 = 1.5 → float.'],
     clue: 'Even 4 / 2 keeps a decimal point.',
-    e: { q: 'print(type(10 / 5))', o: ["<class 'int'>", "<class 'float'>", "<class 'bool'>", "<class 'str'>"], a: 1 } },
-  { c: 'Loops', q: 'for i in range(3):\n    pass\nprint(i)', o: ['3', '2', '0', 'NameError'], a: 1,
+    e: { q: 'print(type(10 / 5))', o: ["<class 'int'>", "<class 'float'>", "<class 'bool'>", "<class 'str'>"], a: 1,
+      why: ["/ returns a float even when it divides evenly; // gives an int.", "10 / 5 is 2.0, a float.", "Division never produces a bool.", "No strings here."] } },
+  { id: 'loops', c: 'Loops', q: 'for i in range(3):\n    pass\nprint(i)', o: ['3', '2', '0', 'NameError'], a: 1,
     why: ['range(3) never yields 3.', 'The last value i took was 2, and it stays after the loop.', '0 was only the first value.', 'Loop variables survive the loop in Python.'],
     h: ['What values does range(3) give?', 'The loop variable keeps its last value.', 'Toy: for k in "ab": pass → k is "b".', 'i was 0, 1, 2; it ends holding 2.'],
     clue: 'The variable remembers the last thing it held.',
-    e: { q: 'for n in [5, 9, 4]:\n    pass\nprint(n)', o: ['5', '4', '9', 'None'], a: 1 } },
-  { c: 'Dictionaries', q: 'd = {"a": 1}\nprint(d.get("b", 0))', o: ['None', 'KeyError', '0', '"b"'], a: 2,
+    e: { q: 'for n in [5, 9, 4]:\n    pass\nprint(n)', o: ['5', '4', '9', 'None'], a: 1,
+      why: ["5 was only the first value.", "The loop ends with n holding the last item, 4.", "9 is the middle item, not the last.", "n keeps its last value; it is not reset to None."] } },
+  { id: 'dicts', c: 'Dictionaries', q: 'd = {"a": 1}\nprint(d.get("b", 0))', o: ['None', 'KeyError', '0', '"b"'], a: 2,
     why: ['None is only the default when no fallback is given.', 'get never raises; d["b"] would.', '"b" is missing, so the fallback 0 is returned.', 'get returns values, not keys.'],
     h: ['Does "b" exist in d?', 'get(key, default) returns default when key is missing.', 'Toy: {}.get("x", 5) → 5.', '"b" is missing → returns 0.'],
     clue: 'get is the polite way to ask; it never shouts.',
-    e: { q: 'stock = {"bow": 2}\nprint(stock.get("arrow", 10))', o: ['None', '2', '10', 'KeyError'], a: 2 } },
-  { c: 'Mutability', q: 'a = [1]\nb = a\nb.append(2)\nprint(a)', o: ['[1]', '[1, 2]', '[2]', 'Error'], a: 1,
+    e: { q: 'stock = {"bow": 2}\nprint(stock.get("arrow", 10))', o: ['None', '2', '10', 'KeyError'], a: 2,
+      why: ["None is the default only when no fallback is given.", "2 is the value for \"bow\", not \"arrow\".", "\"arrow\" is missing, so the fallback 10 is returned.", "get never raises; stock[\"arrow\"] would."] } },
+  { id: 'mutability', c: 'Mutability', q: 'a = [1]\nb = a\nb.append(2)\nprint(a)', o: ['[1]', '[1, 2]', '[2]', 'Error'], a: 1,
     why: ['b is not a copy; both names point to one list.', 'a and b are the same list object.', 'append keeps the old items.', 'Nothing invalid here.'],
     h: ['Does b = a copy the list?', 'Assignment binds a new name to the same object.', 'Toy: p = q = []; p.append(1) → q is [1].', 'One list, two names → a shows [1, 2].'],
     clue: 'Two names, one object.',
-    e: { q: 'team = ["Lumi"]\npair = team\npair.append("Noctis")\nprint(team)', o: ['["Lumi"]', '["Lumi", "Noctis"]', '["Noctis"]', 'Error'], a: 1 } },
-  { c: 'Slicing', q: 'print([0, 1, 2, 3, 4][1:4])', o: ['[1, 2, 3, 4]', '[1, 2, 3]', '[0, 1, 2, 3]', '[2, 3]'], a: 1,
+    e: { q: 'team = ["Lumi"]\npair = team\npair.append("Noctis")\nprint(team)', o: ['["Lumi"]', '["Lumi", "Noctis"]', '["Noctis"]', 'Error'], a: 1,
+      why: ["pair is not a copy; both names point to one list.", "team and pair are the same list, so the append shows in both.", "append keeps the existing items.", "Nothing invalid here."] } },
+  { id: 'slicing', c: 'Slicing', q: 'print([0, 1, 2, 3, 4][1:4])', o: ['[1, 2, 3, 4]', '[1, 2, 3]', '[0, 1, 2, 3]', '[2, 3]'], a: 1,
     why: ['The end index 4 is excluded.', 'From index 1 up to, not including, 4.', 'It starts at index 1, not 0.', 'Index 1 (value 1) is included.'],
     h: ['Which end of a slice is excluded?', 'a[start:stop] includes start, excludes stop.', 'Toy: [9, 8, 7][0:2] → [9, 8].', 'Indexes 1, 2, 3 → [1, 2, 3].'],
     clue: 'Same rule as range: stop is not reached.',
-    e: { q: 'print("arcane"[0:3])', o: ["'arca'", "'arc'", "'rca'", "'ar'"], a: 1 } },
-  { c: 'Truthiness', q: 'print(bool(""))', o: ['True', 'False', 'None', 'Error'], a: 1,
+    e: { q: 'print("arcane"[0:3])', o: ["'arca'", "'arc'", "'rca'", "'ar'"], a: 1,
+      why: ["Index 3 is excluded, so the second 'a' is not included.", "Indexes 0, 1, 2 give 'arc'.", "It starts at index 0, not 1.", "The slice takes three characters, not two."] } },
+  { id: 'truthiness', c: 'Truthiness', q: 'print(bool(""))', o: ['True', 'False', 'None', 'Error'], a: 1,
     why: ['Non-empty strings are True; this one is empty.', 'Empty sequences are falsy.', 'bool always returns True or False.', 'bool accepts any object.'],
     h: ['Is the string empty?', 'Empty containers and "" are falsy.', 'Toy: bool([]) → False, bool([0]) → True.', '"" is empty → False.'],
     clue: 'Nothing inside means false.',
-    e: { q: 'print(bool([]))', o: ['True', 'False', '[]', 'None'], a: 1 } },
-  { c: 'Functions', q: 'def f():\n    return\nprint(f())', o: ['0', 'None', '""', 'Error'], a: 1,
+    e: { q: 'print(bool([]))', o: ['True', 'False', '[]', 'None'], a: 1,
+      why: ["Non-empty lists are True; this one is empty.", "Empty containers are falsy.", "bool always returns True or False.", "bool never returns None."] } },
+  { id: 'functions', c: 'Functions', q: 'def f():\n    return\nprint(f())', o: ['0', 'None', '""', 'Error'], a: 1,
     why: ['A bare return gives None, not 0.', 'return with no value returns None.', 'Not an empty string; None.', 'This is valid code.'],
     h: ['What does a bare return give back?', 'Functions return None when no value is given.', 'Toy: def g(): pass → g() is None.', 'print(None) shows None.'],
     clue: 'Silence is a value too.',
-    e: { q: 'def cast():\n    x = 3\nprint(cast())', o: ['3', 'None', 'x', 'Error'], a: 1 } },
+    e: { q: 'def cast():\n    x = 3\nprint(cast())', o: ['3', 'None', 'x', 'Error'], a: 1,
+      why: ["x is local; the function never returns it.", "With no return statement, a function returns None.", "print shows the returned value, not a variable name.", "This is valid code."] } },
 ];
 const TRIAL = { c: 'Variables', q: 'x = 5\nx = x + 2\nprint(x)', o: ['5', '7', '52', 'Error'], a: 1,
   why: ['x was reassigned after it held 5.', 'x + 2 is 7, stored back into x.', 'These are numbers, not strings.', 'Reassigning a name is allowed.'],
@@ -119,90 +129,31 @@ const TRIAL = { c: 'Variables', q: 'x = 5\nx = x + 2\nprint(x)', o: ['5', '7', '
 const SCROLL = { c: 'Lists', q: 'A quartermaster logs supplies:\ncrates = ["ration"]\ncrates += ["lamp", "rope"]\nprint(len(crates))', o: ['2', '3', '1', 'Error'], a: 1,
   why: ['+= adds both new items.', '1 + 2 items = 3.', 'The list grew.', '+= works on lists.'], h: [], clue: '' };
 
-// ---------- combat engine: deterministic, single state object, ordered events ----------
-const CFG = { playerHp: 12, bossHp: 13, energyMax: 3, hintCost: 1, mindCost: 2, mindTurns: 2, comboCap: 3,
-  amuletThreshold: 3, gainPerAnswer: 1, independentBonus: 1, revivePct: 0.5, recoveryTurns: 4 };
-const BOSS_ACTIONS = [
-  { id: 'fist', name: 'Stone Fist', dmg: 2, tell: 'raises a fist' },
-  { id: 'fortify', name: 'Fortify', dmg: 0, tell: 'hardens its shell (next hit −1)' },
-  { id: 'fist', name: 'Stone Fist', dmg: 2, tell: 'raises a fist' },
-  { id: 'quake', name: 'Quake', dmg: 3, tell: 'charges a quake' },
-];
-function newCombat() {
-  return { turn: 0, ended: false, result: null, opening: true,
-    player: { hp: CFG.playerHp, maxHp: CFG.playerHp, cls: 'Archer', shield: 0, combo: 0, openingUsed: false },
-    boss: { hp: CFG.bossHp, maxHp: CFG.bossHp, stunned: false, armor: 0, ai: 0, nextAction: BOSS_ACTIONS[0] },
-    fairy: { name: 'Noctis', energy: CFG.energyMax, state: 'available', recoveryTurns: 0, abilityTurns: 0, abilityUsed: false, lockTurns: 0 },
-    amulet: { resonance: 0, threshold: CFG.amuletThreshold, blessingUsed: false },
-    deck: shuffle(Q.slice()), echoes: [], cur: null, hintLevel: 0, removed: -1, stats: {} };
+// ---------- combat: rules live in prototypes/engine/combat.js; this file only presents its events ----------
+// Numbers come from prototypes/content/combat-fixture.json (a labeled test fixture, not canon).
+const QBY = Object.fromEntries(Q.map((q) => [q.id, q]));
+const BANK = Q.map((q) => ({ id: q.id, concept: q.c, answer: q.a, options: q.o.length, echo: q.e ? { answer: q.e.a, options: q.e.o.length } : null }));
+const XP = { trial: [10, 8, 6, 4, 2], miss: 1, combatSolo: 10, combatAssisted: 6, victory: 50 }; // demo progression, not engine rules
+const SEED_PARAM = new URLSearchParams(location.search).get('seed'); // ?seed=123 replays a fight exactly
+const HINT_NAMES = ['nudge', 'concept', 'toy example', 'full explanation'];
+let CFG = null, S = null;
+const fixture = fetch('../prototypes/content/combat-fixture.json').then((r) => r.json()).then((c) => (CFG = c));
+function act(action) { const r = step(S, action); S = r.state; return r.events; }
+// Display question for the engine's current item; echoes carry their own text and whys.
+function curQ() { const src = QBY[S.cur.id]; return S.cur.echo ? { ...src, ...src.e, echo: true } : src; }
+function fmt(e) {
+  const b = [e.type];
+  if (e.ok !== undefined) b.push(e.ok ? '✓' : '✗', e.solo ? 'solo' : `hint ${e.hintLevel}`);
+  if (e.level) b.push(`lvl ${e.level}${e.free ? ' free' : ''}`);
+  if (e.ability) b.push(e.ability + (e.fizzle ? ' fizzle' : e.reset ? ' reset' : ''), e.combo ? `×${e.combo}` : '');
+  if (e.energy !== undefined) b.push(`energy ${e.energy}`);
+  if (e.damage !== undefined) b.push(`dmg ${e.damage}`);
+  if (e.name) b.push(e.name);
+  if (e.skipped) b.push('skipped');
+  if (e.chrono) b.push('CHRONO');
+  return `<span style="opacity:.55">#${e.seq}</span> ${b.filter(Boolean).join(' ')}`;
 }
-function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function nextQuestion(S) {
-  const due = S.echoes.findIndex((e) => e.due <= S.turn);
-  if (due >= 0) { const e = S.echoes.splice(due, 1)[0]; S.cur = { ...e.src, q: e.src.e.q, o: e.src.e.o, a: e.src.e.a, echo: true }; }
-  else S.cur = S.deck.shift() || shuffle(Q.slice())[0];
-  S.hintLevel = 0; S.removed = -1;
-  if (S.fairy.abilityTurns > 0) S.removed = pickRemoval(S.cur);
-  stat(S, S.cur.c).seen = true;
-}
-function stat(S, c) { return S.stats[c] || (S.stats[c] = { seen: false, wrong: 0, right: 0, solo: 0 }); }
-function pickRemoval(q) { const w = q.o.map((_, i) => i).filter((i) => i !== q.a); return w[Math.floor(Math.random() * w.length)]; } // never the correct option
-function requestHint(S) {
-  const f = S.fairy; if (S.hintLevel >= 4) return null;
-  const free = f.state === 'recovering' && S.hintLevel < 2; // proposal: recovery never blocks hint levels 1-2
-  if (!free && (f.state !== 'available' || f.energy < CFG.hintCost)) return null;
-  const ev = [{ t: 'HINT_REQUESTED', lvl: S.hintLevel + 1 }];
-  if (!free) { f.energy -= CFG.hintCost; ev.push({ t: 'FAIRY_ENERGY_SPENT', e: f.energy }); if (f.energy <= 0) { f.state = 'recovering'; f.recoveryTurns = CFG.energyMax; } }
-  S.hintLevel++; return { ev, text: S.cur.h[S.hintLevel - 1], free };
-}
-function useMind(S) {
-  const f = S.fairy; if (f.abilityUsed || f.state !== 'available' || f.energy < CFG.mindCost || f.lockTurns > 0) return false;
-  f.energy -= CFG.mindCost; f.abilityUsed = true; f.abilityTurns = CFG.mindTurns; S.removed = pickRemoval(S.cur);
-  if (f.energy <= 0) { f.state = 'recovering'; f.recoveryTurns = CFG.energyMax; } return true;
-}
-function resolveAnswer(S, pick) {
-  if (S.ended || S.cur.answered) return []; // one answer resolves once
-  S.cur.answered = true; const P = S.player, B = S.boss, F = S.fairy, A = S.amulet, ev = [];
-  const ok = pick === S.cur.a, solo = S.hintLevel === 0 && S.removed < 0, st = stat(S, S.cur.c);
-  ev.push({ t: 'PLAYER_ANSWERS', pick }, { t: 'ANSWER_VALIDATED', ok, solo, assist: S.hintLevel });
-  if (ok) { st.right++; if (solo) st.solo++; } else { st.wrong++; if (!S.cur.echo && S.cur.e) S.echoes.push({ src: S.cur, due: S.turn + 2 }); }
-  let dmg = 0, arrows = 0;
-  if (S.opening) {
-    S.opening = false; P.openingUsed = true;
-    if (ok) { dmg = 2; arrows = 2; P.combo = 1; ev.push({ t: 'CLASS_ABILITY_RESOLVED', name: 'Twin Arrow', arrows }); }
-    else ev.push({ t: 'CLASS_ABILITY_RESOLVED', name: 'Twin Arrow', fizzle: true });
-  } else if (ok) { P.combo++; dmg = Math.min(P.combo, CFG.comboCap); arrows = 1; ev.push({ t: 'CLASS_ABILITY_RESOLVED', name: 'Combo', combo: P.combo }); }
-  else { if (P.combo > 0) ev.push({ t: 'CLASS_ABILITY_RESOLVED', name: 'Combo', reset: true }); P.combo = 0; }
-  if (F.abilityTurns > 0) { F.abilityTurns--; ev.push({ t: 'FAIRY_ABILITY_RESOLVED', left: F.abilityTurns }); }
-  if (dmg > 0 && B.armor > 0) { dmg = Math.max(1, dmg - B.armor); B.armor = 0; ev.push({ t: 'DEFENSES_APPLIED', who: 'boss' }); }
-  ev.push({ t: 'DAMAGE_CALCULATED', dmg, arrows });
-  B.hp = Math.max(0, B.hp - dmg);
-  if (B.hp <= 0) { S.ended = true; S.result = 'win'; ev.push({ t: 'BOSS_DEFEATED' }); return ev; } // boss at 0 stops all later steps
-  ev.push({ t: 'PLAYER_HP_UPDATED', hp: P.hp });
-  const act = B.nextAction;
-  if (B.stunned) { B.stunned = false; ev.push({ t: 'BOSS_ACTION_RESOLVED', skip: true }); }
-  else {
-    if (act.id === 'fortify') B.armor = 1;
-    let d = act.dmg; const absorbed = Math.min(P.shield, d); P.shield -= absorbed; d -= absorbed;
-    P.hp = Math.max(0, P.hp - d); ev.push({ t: 'BOSS_ACTION_RESOLVED', act, d, hp: P.hp });
-  }
-  ev.push({ t: 'LETHAL_CHECKED', lethal: P.hp <= 0 });
-  if (P.hp <= 0) {
-    ev.push({ t: 'FAIRY_SAVE_CHECKED', note: 'Noctis has no save' });
-    if (!A.blessingUsed && A.resonance >= A.threshold) {
-      A.blessingUsed = true; P.hp = Math.ceil(P.maxHp * CFG.revivePct); F.energy = CFG.energyMax; F.state = 'available'; F.lockTurns = CFG.recoveryTurns;
-      ev.push({ t: 'AMULET_CHECKED', chrono: true, hp: P.hp });
-    } else { ev.push({ t: 'AMULET_CHECKED', chrono: false }); S.ended = true; S.result = 'lose'; ev.push({ t: 'PLAYER_DEFEATED' }); return ev; }
-  }
-  ev.push({ t: 'END_OF_TURN_EFFECTS' });
-  if (F.state === 'recovering') { F.energy = Math.min(CFG.energyMax, F.energy + 1); F.recoveryTurns = CFG.energyMax - F.energy; if (F.energy >= CFG.energyMax) F.state = 'available'; ev.push({ t: 'FAIRY_RECOVERS', e: F.energy }); }
-  if (F.lockTurns > 0) F.lockTurns--;
-  if (ok) { A.resonance = Math.min(A.threshold, A.resonance + CFG.gainPerAnswer + (solo ? CFG.independentBonus : 0)); }
-  ev.push({ t: 'RESONANCE_UPDATED', r: A.resonance });
-  S.turn++; B.ai = (B.ai + 1) % BOSS_ACTIONS.length; B.nextAction = BOSS_ACTIONS[B.ai];
-  ev.push({ t: 'NEXT_TURN_STARTED', turn: S.turn });
-  return ev;
-}
+function logEvents(ev) { ev.forEach((e) => log(fmt(e))); }
 
 // ---------- world state & fx ----------
 const G = { mode: 'title', t: 0, camX: 0, camY: 0, shake: 0, flash: 0, flashC: '#fff', rewind: 0, keys: {}, quest: { meet: false, trial: false, boss: false, scroll: false }, xp: 0, busy: false };
@@ -258,7 +209,7 @@ function openQuiz(q, { title, noHelp, onDone }) {
   drawOpts(q, -1, (i) => {
     const ok = i === q.a; ok ? sfx.correct() : sfx.wrong();
     showWhy(q, i); drawOpts(q, -1, null, i);
-    const xp = ok ? [10, 8, 6, 4, 2][lvl] : 1; G.xp += xp; float(P.x + 6, P.y - 6, `+${xp} XP`, '#f2c94c'); renderQuest();
+    const xp = ok ? XP.trial[lvl] : XP.miss; G.xp += xp; float(P.x + 6, P.y - 6, `+${xp} XP`, '#f2c94c'); renderQuest();
     $('bNext').style.display = ''; $('bNext').onclick = () => { $('panel').style.display = 'none'; G.mode = 'field'; onDone(ok); };
   });
   renderFairy(null);
@@ -281,106 +232,112 @@ function showWhy(q, i) {
 }
 
 // ---------- combat presenter ----------
-let S = null;
-function startCombat() {
-  G.mode = 'combat'; S = newCombat(); G.quest.meet = true; renderQuest(); startMusic('boss');
-  P.x = BOSS.x - 120; P.face = 1; log('— COMBAT START: Archer + Noctis vs Iron Golem —');
-  say('An Iron Golem. Its shell is thick, but it always shows what it will do next. Opening shot: answer well and <b>Twin Arrow</b> fires.', 6000);
+function startCombat(missed = []) {
+  G.mode = 'combat'; G.quest.meet = true; renderQuest(); startMusic('boss');
+  const seed = SEED_PARAM !== null && /^\d+$/.test(SEED_PARAM) ? Number(SEED_PARAM) >>> 0 : Date.now() >>> 0;
+  const r = engineStart({ config: CFG, questions: BANK, cls: 'archer', fairy: 'noctis', boss: 'iron_golem', seed, missed });
+  S = r.state; P.x = BOSS.x - 120; P.face = 1;
+  log(`— COMBAT START: Archer + Noctis vs Iron Golem · seed ${seed}${missed.length ? ` · rematch, ${missed.length} missed first` : ''} —`); logEvents(r.events);
+  say(missed.length ? 'Again. The ideas you missed come first, reworded. Read each one fresh.' : 'An Iron Golem. Its shell is thick, but it always shows what it will do next. Opening shot: answer well and <b>Twin Arrow</b> fires.', 6000);
   $('panel').style.display = 'block'; $('bMind').style.display = ''; $('bHint').style.display = '';
-  nextQuestion(S); showTurn();
+  showTurn();
 }
 function showTurn() {
-  const c = S.cur, B = S.boss;
-  $('mLeft').innerHTML = (S.opening ? '<b style="color:#f2c94c">Opening · Twin Arrow</b>' : `Turn ${S.turn} · Combo ×${S.player.combo} → next hit ${Math.min(S.player.combo + 1, 3)}`) + (c.echo ? ' · <b style="color:#a8e0ec">Echo</b>' : '');
-  $('mRight').innerHTML = `${c.c} · Golem: <b style="color:#ff8a3d">${B.stunned ? 'stunned' : B.nextAction.name + (B.nextAction.dmg ? ` (${B.nextAction.dmg})` : '')}</b>${B.armor ? ' · shell hardened' : ''}`;
-  $('qtext').textContent = c.q; $('why').style.display = 'none'; $('bNext').style.display = 'none';
-  drawOpts(c, S.removed, answer);
-  if (S.removed >= 0) say(`<i>Mind Acceleration</i> — one path is closed. ${c.clue}`, 5000);
+  const c = S.cur, q = curQ(), B = S.boss, A = B.nextAction, cap = CFG.archer.comboCap;
+  $('mLeft').innerHTML = (S.opening ? '<b style="color:#f2c94c">Opening · Twin Arrow</b>' : `Turn ${S.turn} · Combo ×${S.player.combo} → next hit ${Math.min(S.player.combo + 1, cap)}`) + (c.echo ? ' · <b style="color:#a8e0ec">Echo</b>' : '');
+  $('mRight').innerHTML = `${q.c} · Golem: <b style="color:#ff8a3d">${B.stunned ? 'stunned' : A.name + (A.damage ? ` (${A.damage})` : '')}</b>${B.armor ? ' · shell hardened' : ''}`;
+  $('qtext').textContent = q.q; $('why').style.display = 'none'; $('bNext').style.display = 'none';
+  drawOpts(q, c.removed, answer);
+  if (c.removed >= 0) say(`<i>Mind Acceleration</i> — one path is closed. ${q.clue}`, 5000);
   renderFairy(S);
 }
 function renderFairy(S) {
-  const f = S ? S.fairy : { energy: 3, state: 'available' };
-  $('pips').innerHTML = Array.from({ length: 3 }, (_, i) => `<span class="${i < f.energy ? 'on' : ''}"></span>`).join('');
+  const FC = CFG.fairy, NC = CFG.noctis;
+  const f = S ? S.fairy : { energy: FC.energyMax, state: 'available' };
+  $('pips').innerHTML = Array.from({ length: FC.energyMax }, (_, i) => `<span class="${i < f.energy ? 'on' : ''}"></span>`).join('');
   $('fstate').textContent = f.state === 'recovering' ? `recovering · ${f.recoveryTurns} turn${f.recoveryTurns === 1 ? '' : 's'}` : f.lockTurns ? `resting · ${f.lockTurns}` : 'ready';
   $('res').firstElementChild.style.width = S ? (S.amulet.resonance / S.amulet.threshold) * 100 + '%' : '0';
   if (!S) return;
-  const busy = G.busy || S.cur.answered;
-  const free = f.state === 'recovering' && S.hintLevel < 2;
-  $('bHint').disabled = busy || S.hintLevel >= 4 || !(free || (f.state === 'available' && f.energy >= 1));
-  $('bHint').textContent = free ? '✦ Noctis whispers (free)' : `✦ Ask Noctis (1) · hint ${S.hintLevel}/4`;
-  $('bMind').disabled = busy || f.abilityUsed || f.state !== 'available' || f.energy < 2 || f.lockTurns > 0 || S.removed >= 0;
-  $('bMind').textContent = f.abilityTurns > 0 ? `◈ Mind Acceleration · ${f.abilityTurns} turn(s)` : f.abilityUsed ? '◈ Mind Acceleration (used)' : '◈ Mind Acceleration (2)';
+  const c = S.cur, busy = G.busy || c.answered;
+  const free = f.state === 'recovering' && c.hintLevel < FC.freeLevelsWhileRecovering;
+  $('bHint').disabled = busy || c.hintLevel >= HINT_NAMES.length || !(free || (f.state === 'available' && f.energy >= FC.hintCost));
+  $('bHint').textContent = free ? '✦ Noctis whispers (free)' : `✦ Ask Noctis (${FC.hintCost}) · hint ${c.hintLevel}/${HINT_NAMES.length}`;
+  $('bMind').disabled = busy || f.abilityUsed || f.state !== 'available' || f.energy < NC.abilityCost || f.lockTurns > 0 || c.removed >= 0;
+  $('bMind').textContent = f.abilityTurns > 0 ? `◈ Mind Acceleration · ${f.abilityTurns} turn(s)` : f.abilityUsed ? '◈ Mind Acceleration (used)' : `◈ Mind Acceleration (${NC.abilityCost})`;
 }
 $('bHint').onclick = () => {
   if (G.mode === 'quiz') return G.quizHint && G.quizHint();
-  if (G.mode !== 'combat') return; const r = requestHint(S); if (!r) return;
-  r.ev.forEach((e) => log(e.t + (e.lvl ? ` lvl ${e.lvl}` : '') + (e.e !== undefined ? ` energy ${e.e}` : '')));
+  if (G.mode !== 'combat' || G.busy) return; const ev = act({ type: 'hint' }); if (!ev.length) return;
+  logEvents(ev); const lvl = S.cur.hintLevel;
   sfx.hint(); burst(N.x + 7, N.y + 5, '#b8a6ff', 12, 1.2, 0, 35);
-  say(`<i>Hint ${S.hintLevel}/4 · ${['nudge', 'concept', 'toy example', 'full explanation'][S.hintLevel - 1]}</i> — ${r.text}`, 7000);
+  say(`<i>Hint ${lvl}/${HINT_NAMES.length} · ${HINT_NAMES[lvl - 1]}</i> — ${curQ().h[lvl - 1]}`, 7000);
   renderFairy(S);
 };
 $('bMind').onclick = () => {
-  if (G.mode !== 'combat' || !useMind(S)) return;
-  log('FAIRY_ABILITY: Mind Acceleration (2 turns)'); sfx.mind(); rune(P.x + 7, P.y + 9, '#b8a6ff', 22, 60); burst(P.x + 7, P.y + 9, '#b8a6ff', 30, 2, -0.01, 50);
+  if (G.mode !== 'combat' || G.busy) return; const ev = act({ type: 'ability' }); if (!ev.length) return;
+  logEvents(ev); sfx.mind(); rune(P.x + 7, P.y + 9, '#b8a6ff', 22, 60); burst(P.x + 7, P.y + 9, '#b8a6ff', 30, 2, -0.01, 50);
   G.flash = 8; G.flashC = '#7b5cd6'; showTurn();
 };
+// The engine resolves the whole turn first; animations only replay its events and never change state.
 async function answer(i) {
   if (G.mode === 'quiz' && G.pick) return G.pick(i);
-  if (G.mode !== 'combat' || G.busy || !S || S.cur.answered || i === S.removed) return;
-  G.busy = true; const q = S.cur; const ev = resolveAnswer(S, i);
-  drawOpts(q, S.removed, null, i); showWhy(q, i); renderFairy(S);
+  if (G.mode !== 'combat' || G.busy || !S) return;
+  const q = curQ(), removed = S.cur.removed; const ev = act({ type: 'answer', pick: i }); if (!ev.length) return;
+  G.busy = true; drawOpts(q, removed, null, i); showWhy(q, i); renderFairy(S);
   for (const e of ev) {
-    log(e.t + (e.ok !== undefined ? (e.ok ? ' ✓' : ' ✗') + (e.solo ? ' solo' : ` assist ${e.assist}`) : '') + (e.dmg !== undefined ? ` dmg ${e.dmg}` : '') + (e.name ? ` ${e.name}` : ''));
-    if (e.t === 'ANSWER_VALIDATED') { e.ok ? sfx.correct() : sfx.wrong(); if (e.ok) { G.xp += e.solo ? 10 : 6; renderQuest(); } else say('A miss costs nothing you have learned. Read the note; this one comes back as an Echo.', 4500); await sleep(350); }
-    if (e.t === 'CLASS_ABILITY_RESOLVED') {
+    log(fmt(e));
+    if (e.type === 'ANSWER_VALIDATED') { e.ok ? sfx.correct() : sfx.wrong(); if (e.ok) { G.xp += e.solo ? XP.combatSolo : XP.combatAssisted; renderQuest(); } else say('A miss costs nothing you have learned. Read the note; this one comes back as an Echo.', 4500); await sleep(350); }
+    if (e.type === 'CLASS_ABILITY_RESOLVED') {
       if (e.fizzle) float(P.x, P.y - 4, 'Twin Arrow fizzles', '#b8b0d8');
-      if (e.reset) { float(P.x, P.y - 4, 'Combo reset', '#e2585e'); }
-      if (e.combo) float(P.x, P.y - 4, `Combo ×${e.combo}`, '#f2c94c');
-      if (e.arrows === 2) { float(P.x - 4, P.y - 12, 'TWIN ARROW!', '#f2c94c'); rune(P.x + 7, P.y + 9, '#f2c94c', 16, 30); }
+      if (e.reset) float(P.x, P.y - 4, 'Combo reset', '#e2585e');
+      if (e.ability === 'combo' && !e.reset) float(P.x, P.y - 4, `Combo ×${e.combo}`, '#f2c94c');
+      if (e.ability === 'twin_arrow' && e.arrows) { float(P.x - 4, P.y - 12, 'TWIN ARROW!', '#f2c94c'); rune(P.x + 7, P.y + 9, '#f2c94c', 16, 30); }
     }
-    if (e.t === 'DEFENSES_APPLIED') float(BOSS.x + 10, BOSS.y - 10, 'shell −1', '#9aa0b4');
-    if (e.t === 'DAMAGE_CALCULATED' && e.arrows) {
-      const per = [], n = e.arrows; for (let k = 0; k < n; k++) per.push(fireArrow(k * 180, Math.min(3, S.player.combo)));
-      await Promise.all(per); BOSS.hurt = 14; sfx.hit(); shake(2 + e.dmg); burst(BOSS.x + 22, BOSS.y + 18, '#ff8a3d', 10 + e.dmg * 8, 1.4 + e.dmg * 0.4);
-      ring(BOSS.x + 22, BOSS.y + 18, '#ffd27a', 18 + e.dmg * 6); float(BOSS.x + 16, BOSS.y - 2, `-${e.dmg}`, '#ffd27a'); await sleep(450);
+    if (e.type === 'DAMAGE_CALCULATED' && e.arrows) {
+      const per = []; for (let k = 0; k < e.arrows; k++) per.push(fireArrow(k * 180, Math.min(CFG.archer.comboCap, S.player.combo)));
+      await Promise.all(per); BOSS.hurt = 14; sfx.hit(); shake(2 + e.damage); burst(BOSS.x + 22, BOSS.y + 18, '#ff8a3d', 10 + e.damage * 8, 1.4 + e.damage * 0.4);
+      ring(BOSS.x + 22, BOSS.y + 18, '#ffd27a', 18 + e.damage * 6); float(BOSS.x + 16, BOSS.y - 2, `-${e.damage}`, '#ffd27a'); await sleep(450);
     }
-    if (e.t === 'BOSS_DEFEATED') { await victory(); return; }
-    if (e.t === 'BOSS_ACTION_RESOLVED' && !e.skip) {
-      const a = e.act; rune(BOSS.x + 22, BOSS.y + 18, a.id === 'fortify' ? '#9aa0b4' : '#e2585e', 26, 45); sfx.charge(); BOSS.atk = 30; await sleep(500);
-      if (a.id === 'fortify') { float(BOSS.x + 10, BOSS.y - 8, 'Fortify', '#9aa0b4'); burst(BOSS.x + 22, BOSS.y + 18, '#9aa0b4', 20, 1, 0, 30); }
+    if (e.type === 'DEFENSES_APPLIED' && e.target === 'boss') float(BOSS.x + 10, BOSS.y - 10, `shell −${e.blocked}`, '#9aa0b4');
+    if (e.type === 'BOSS_DEFEATED') { await victory(); return; }
+    if (e.type === 'BOSS_ACTION_RESOLVED' && !e.skipped) {
+      const fort = e.action === 'fortify'; rune(BOSS.x + 22, BOSS.y + 18, fort ? '#9aa0b4' : '#e2585e', 26, 45); sfx.charge(); BOSS.atk = 30; await sleep(500);
+      if (fort) { float(BOSS.x + 10, BOSS.y - 8, 'Fortify', '#9aa0b4'); burst(BOSS.x + 22, BOSS.y + 18, '#9aa0b4', 20, 1, 0, 30); }
       else {
-        sfx.boss(); shake(a.id === 'quake' ? 4 : 3); P.hurt = 16; G.flash = 6; G.flashC = '#e2585e';
-        for (let k = 0; k < (a.id === 'quake' ? 3 : 1); k++) ring(P.x + 7 + k * 10, GROUND, '#e2585e', 20 + k * 8, 26);
-        burst(P.x + 7, P.y + 9, '#e2585e', 16); float(P.x + 2, P.y - 4, `-${e.d}`, '#e2585e');
+        sfx.boss(); shake(e.action === 'quake' ? 4 : 3); P.hurt = 16; G.flash = 6; G.flashC = '#e2585e';
+        for (let k = 0; k < (e.action === 'quake' ? 3 : 1); k++) ring(P.x + 7 + k * 10, GROUND, '#e2585e', 20 + k * 8, 26);
+        burst(P.x + 7, P.y + 9, '#e2585e', 16); float(P.x + 2, P.y - 4, `-${e.damage}`, '#e2585e');
       }
       await sleep(450);
     }
-    if (e.t === 'AMULET_CHECKED' && e.chrono) {
+    if (e.type === 'AMULET_CHECKED' && e.chrono) {
       sfx.chrono(); G.rewind = 70; G.flash = 14; G.flashC = '#f2c94c'; rune(P.x + 7, P.y + 9, '#f2c94c', 30, 80); burst(P.x + 7, P.y + 9, '#f2c94c', 50, 2.5, -0.02, 70);
       say('…the amulet turns time backwards. <b>Chrono Reversal.</b> HP restored to half, my energy is full, but I must rest my power for a few turns.', 7000);
       float(P.x - 10, P.y - 14, 'CHRONO REVERSAL', '#f2c94c'); await sleep(1200);
     }
-    if (e.t === 'PLAYER_DEFEATED') { await defeat(); return; }
-    if (e.t === 'FAIRY_RECOVERS') burst(N.x + 7, N.y + 5, '#b8a6ff', 6, 0.8, 0, 25);
+    if (e.type === 'PLAYER_DEFEATED') { await defeat(); return; }
+    if (e.type === 'FAIRY_RECOVERS') burst(N.x + 7, N.y + 5, '#b8a6ff', 6, 0.8, 0, 25);
   }
   G.busy = false; renderFairy(S);
   $('bNext').style.display = ''; $('bNext').focus();
-  $('bNext').onclick = () => { nextQuestion(S); showTurn(); };
+  $('bNext').onclick = () => { const ev2 = act({ type: 'next' }); if (!ev2.length) return; logEvents(ev2); showTurn(); };
 }
 async function victory() {
   BOSS.alive = false; sfx.win(); stopMusic(); shake(4); G.flash = 12; G.flashC = '#fff6e0';
   for (let k = 0; k < 4; k++) { burst(BOSS.x + 22, BOSS.y + 18, k % 2 ? '#ff8a3d' : '#9aa0b4', 30, 3, 0.05, 60); ring(BOSS.x + 22, BOSS.y + 18, '#ffd27a', 30 + k * 12, 40); await sleep(220); }
-  G.quest.boss = true; G.xp += 50; renderQuest(); await sleep(700);
+  G.quest.boss = true; G.xp += XP.victory; renderQuest(); await sleep(700);
   $('panel').style.display = 'none'; G.busy = false; G.mode = 'field';
-  const lvl = (s) => (s.solo && !s.wrong ? 'mastered' : s.right ? 'practiced' : s.wrong ? 'studied' : 'discovered');
-  const rows = Object.entries(S.stats).map(([c, s]) => `<tr><td>${c}</td><td>${s.right}✓ ${s.wrong}✗</td><td style="color:#f2c94c">${lvl(s)}</td></tr>`).join('');
-  screen(`<h2>Iron Golem defeated</h2><p>Turns: ${S.turn} · HP left: ${S.player.hp}/${S.player.maxHp}${S.amulet.blessingUsed ? ' · Chrono Reversal used' : ''}</p><p><b>Codex · Mastery</b></p><table>${rows}</table><p>A sealed <b>Secret Scroll</b> fell from the golem's core. Same idea, new place, no help.</p><button id="bS">Continue</button>`);
+  // Mastery needs a later independent success, so a fight alone tops out at "practiced".
+  const lvl = (s) => (s.right ? '◐ practiced' : s.wrong ? '◔ studied' : '○ discovered');
+  const rows = Object.entries(S.stats).map(([c, s]) => `<tr><td>${c}</td><td>${s.right}✓ ${s.wrong}✗${s.solo ? ` · ${s.solo} alone` : ''}</td><td style="color:#f2c94c">${lvl(s)}</td></tr>`).join('');
+  screen(`<h2>Iron Golem defeated</h2><p>Turns: ${S.turn} · HP left: ${S.player.hp}/${S.player.maxHp}${S.amulet.blessingUsed ? ' · Chrono Reversal used' : ''}</p><p><b>Codex · Mastery</b></p><table>${rows}</table><p style="font-size:12px">● mastered needs a later success with no help, in a new context.</p><p>A sealed <b>Secret Scroll</b> fell from the golem's core. Same idea, new place, no help.</p><button id="bS">Continue</button>`);
   $('bS').onclick = () => { screen(); startMusic('field'); say('The scroll lies where the golem stood. Walk over and open it, alone this time.', 5000); };
 }
 async function defeat() {
   sfx.lose(); stopMusic(); await sleep(600); $('panel').style.display = 'none'; G.busy = false;
-  screen(`<h2>You fall… for now</h2><p>No XP lost. The questions you missed come back first. A lost fight is a second chance.</p><p style="font-size:12px">(The amulet's resonance grows with correct answers, especially ones you solve alone.)</p><button id="bR">Fight again</button>`);
-  $('bR').onclick = () => { screen(); P.hp = 0; startCombat(); };
+  const missed = S.missed.slice();
+  screen(`<h2>You fall… for now</h2><p>No XP lost. The ${missed.length} question${missed.length === 1 ? '' : 's'} you missed come back first, reworded. A lost fight is a second chance.</p><p style="font-size:12px">(The amulet's resonance grows with correct answers, especially ones you solve alone.)</p><button id="bR">Fight again</button>`);
+  $('bR').onclick = () => { screen(); startCombat(missed); };
 }
 
 // ---------- world interaction ----------
@@ -516,7 +473,7 @@ function draw() {
 function bar(x, y, w, f, c) { ctx.fillStyle = '#1b1630'; ctx.fillRect(x - 1, y - 1, w + 2, 5); ctx.fillStyle = '#3a3460'; ctx.fillRect(x, y, w, 3); ctx.fillStyle = c; ctx.fillRect(x, y, Math.round(w * Math.max(0, f)), 3); }
 function loop() { update(); draw(); requestAnimationFrame(loop); }
 
-assets.then(() => {
+Promise.all([assets, fixture]).then(() => {
   renderQuest(); loop();
   screen(`<h1>PYTHIMOIRE</h1><p>Gameplay demo · one stage</p><p>Archer + Noctis vs the Iron Golem.<br>Move: ← → / A D · Act: E / Space · Answers: 1–4</p><p style="font-size:12px">Correct answers are your arrows. Hints never cost progress.</p><p><label><input type="checkbox" id="snd"> Sound (off by default)</label></p><button id="bGo">Begin</button>`);
   $('bGo').onclick = () => { if ($('snd').checked && !SND.on) $('bSnd').click(); screen(); G.mode = 'field'; startMusic('field'); say('…', 1200); };

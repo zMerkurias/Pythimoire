@@ -1,0 +1,53 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+Pythimoire is a **learning-first** fantasy-RPG study companion (offline-first PWA, vanilla JS, no dependencies). Correct, independent answers to technical questions are the attacks in deterministic turn-based boss fights. It is not a conventional JRPG: no real-time combat, no generic Attack/Skill/Item menus, no timers, no streaks, no XP loss, and no model calls at runtime. The project is in a closed alpha and all rights are reserved.
+
+## Commands
+
+No build step and no npm packages. You need Node (for `node --test`) and Python (for static servers).
+
+```powershell
+node --test prototypes/tests/                                   # all engine tests
+node --test --test-name-pattern="echo" prototypes/tests/        # a single test, matched by name
+python prototypes/serve.py 5175                                 # prototypes (no-cache server) → http://127.0.0.1:5175
+python -m http.server 5182 --bind 127.0.0.1                    # from repo root; demo → http://localhost:5182/demo/?seed=42
+```
+
+`.claude/launch.json` defines the `prototypes` (port 5175) and `demo` (port 5182) preview servers. The demo must be served from the repo root because it imports `../prototypes/engine/combat.js`. Other files list stale ports (5173 in `prototypes/package.json`, 5174 in `prototypes/README.md`), so go by launch.json.
+
+To rebuild the demo sprites, run `node <pxl>/bin/pxl.js build demo/art/art.px.js`, then copy `out/anims/*.png` and `out/sprites/*.png` into `demo/`. The sprites are authored as code with the `pxl-pixel-art` skill. Don't hand-edit the PNGs.
+
+## Code layout
+
+1. **`prototypes/`** contains the modular ES-module engine that has tests.
+   - `engine/` holds pure rules with no DOM access: `trials.js` (grade, echoes, `pickNext`, `recordTrial`), `rules.js` (XP and ranks), `hints.js` (ladder 0–4 and fairy voice), `boss.js`, `progress.js` (save schema, `migrate`, storage adapter), `pack.js` (load-time validation) and `events.js` (bus).
+   - `engine/combat.js` is the COMBAT.md engine: `startCombat(opts)` and `step(state, action)` (`hint`, `ability`, `answer {pick}`, `next`) each return `{ state, events }`. It never mutates its input, keeps a mulberry32 RNG inside the state (same seed → same events), validates config up front and rejects invalid or repeated actions by returning no events. Events carry `id` (`seed:seq`), `seq` and `turn`, in COMBAT's `EVENT_ORDER` plus `EXTRA_EVENTS`. Only Archer, Noctis and the Amulet exist; other classes and fairies throw until their open decisions are settled. Numbers come from `content/combat-fixture.json`, which is a labeled **test fixture**, not canon. `tests/combat.test.mjs` covers every COMBAT invariant.
+   - `shared/app-core.js` is the UI-independent core. It loads and validates the pack, holds progress in a store and an event bus, and works out the Chronicle from bus events. Features never write to the Chronicle directly. `shared/strings.js` has the EN/VI UI strings, and `shared/dom.js` has the `h()` element helper.
+   - `p1/` and `p2/` are two UI skins on the same engine, pack and localStorage save (`pythimoire.demo.v1`). The p2 art is painted in code at runtime (`p2/src/kit/`).
+   - `content/sample-pack.json` holds every question, number, rank and fairy line. Engine functions take `pack.rules` and must not hold literals.
+   - **Theme is stale.** The prototypes still use the abandoned ninja/washi theme (kanji ranks such as Genin, the "Off-by-One Oni" boss, Shippori Mincho fonts). Their boss model (HP = pool size, hearts, hint scrolls) is also not the COMBAT.md model.
+2. **`demo/`** is a canvas PWA (`game.js` as an ES module, `sw.js`, `manifest.webmanifest`). It plays one stage: Archer + Noctis vs the Iron Golem. `game.js` holds the questions (plus echo variants with their own `why`), world movement and FX. For combat it calls `step()` and replays the returned events as animation. It never computes damage or state itself. The demo-only progression XP lives in a local `XP` object. `sw.js` precaches the engine and fixture files from `../prototypes/`.
+
+The target architecture (PIPELINE.md, master prompt §4) is: validated content packs → pure engine modules → state + deterministic events → presentation adapters. Rendering consumes engine events and never decides gameplay. Put new rules in `prototypes/engine/` with `node --test` coverage, not in a presenter.
+
+## Docs are the source of truth, in this precedence
+
+`docs/BRIEF.md` (identity and pillars) → `PRD.md` (MVP scope, requirement IDs L1–L9 / C1–C10 / P1–P6) → `COMBAT.md` (turn order, `CombatState`, invariants, config keys, **8 open decisions**) → `WIREFRAMES.md` → `PIPELINE.md` / `WORKFLOW.md` → `IDEAS.md` (deferred and rejected) → `DEVLOG.md` (history, not proof of code). `docs/PYTHIMOIRE_MASTER_PROMPT.md` gives integration guidance and quality gates. It does not override PRD or COMBAT. `docs/AUDIT.md` (2026-11-22) holds the gap matrix and the decision log.
+
+Rules that are easy to break:
+- **Never settle a COMBAT open decision silently.** Label it "decision required", propose options, and update COMBAT.md before treating it as canon. Values marked TBD are config keys, not literals.
+- Combat must stay deterministic: the same seed, state and inputs give the same log. The boss stops at 0 HP with no further steps. Lethal priority is ordinary defenses → Lumi's Dawn's Embrace → Amulet's Chrono Reversal → defeat. Noctis never removes the correct option. One answer resolves once.
+- `mastered` needs a **later** independent success (hintLevel 0). An assisted or same-fight win never sets it. Store `hintLevel` per attempt, separately from mastery. Hints never cost XP, HP or mastery beyond fairy energy, and recovery never blocks hint levels 1–2.
+- Every MCQ option has a `why`. Echoes are reworded, not repeated. XP is granted once per quest step, with diminishing XP on repeats.
+- Current theme: classic fantasy + grimoire/fairies mixed with physics, astronomy and arcane machinery. Ninja/washi is dropped. Use original art only. Sound is off by default. Honor reduced motion. UI strings are in EN/VI.
+- Out of MVP: world map, equipment/stats, skill trees, fairy levels, random combat effects, real-time action. Any navigable-world work is an isolated, feature-flagged R&D spike that needs an approved PRD change before it can be promoted.
+
+## Workflow conventions (WORKFLOW.md)
+
+PRD item → spec in docs → failing test → pure engine change → wire UI to state/events → tests + preview → update docs and DEVLOG. For a combat change, edit COMBAT.md first, then the invariant test, then rerun the combo sim. Never hand-edit built pack JSON once a Markdown→JSON pipeline exists. Use branches named `feat/<topic>` or `fix/<topic>`, imperative one-topic commits and squash-merge; `main` stays releasable. Every third-party asset needs a `CREDITS.md` line. None exist yet.
+
+`ref/` is git-ignored and holds third-party reference builds and videos (Ash of Light clips) for study only. Never copy assets from it.

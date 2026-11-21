@@ -2,7 +2,7 @@
 
 **Python + Grimoire.** A fantasy-RPG study companion for hard technical courses. Classic fantasy with a sci-fi and astronomy edge: quests break labs into steps, trials test understanding, bosses are fought with knowledge, fairies give hints, and your grimoire records what you can really do.
 
-**Status:** planning; no product code yet. Closed alpha (invite only), private, all rights reserved.
+**Status:** prototypes. A tested engine (`prototypes/engine/`, including the deterministic combat engine) drives two UI prototypes and a one-stage gameplay demo (`demo/`). See [docs/AUDIT.md](docs/AUDIT.md) for what exists and what is missing. Closed alpha (invite only), private, all rights reserved.
 
 ## Docs
 | File | Purpose |
