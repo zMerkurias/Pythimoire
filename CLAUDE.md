@@ -6,6 +6,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 On `v2`, read `docs/v2/` first (PIVOT-AUDIT, DOC-CHANGES, ADR-001-engine, ROADMAP) and the drafts `docs/PYTHIMOIRE_BRIEF_v2_PROPOSED.md` / `PYTHIMOIRE_PRD_v2_PROPOSED.md`. The owner is moving to a navigable 2.5D RPG; the v1 side-view demo is frozen (no feature work). Until the owner approves the pivot, the v1 rules below still hold: no engine migration, no deletions, no COMBAT decision settled silently. v1 is preserved at branch `v1` / tag `v1-final`.
 
+Godot 4.7.2 lives at `C:/Users/Sakuya/Downloads/Godot_v4.7.2-stable_win64.exe/` (use the `_console.exe` for logs). Style-gate spike: `<godot> --path spikes/style-gate -- --capture --out=<dir>` renders the A/B screenshots and `perf.json`.
+
+### Audit reports (v2 onward, owner instruction 2026-11-22)
+
+After every audit or review, the final report must contain, in this order:
+1. **Findings**: facts, each traceable to a file, command output or screenshot.
+2. **Proposal**: what to do next, with options where the owner must choose.
+3. **Verdict**: a one-paragraph judgment.
+4. **Self-evaluation** of the current progress: what was done well, what was skipped or unverified, and mistakes.
+5. **Personal recommendations**: what you think the owner would want, stated as your opinion.
+6. **Approval list**: a Markdown checklist file in `docs/v2/approvals/` (one per audit, dated, e.g. `2026-11-22-pivot.md`) with one line per decision, `- [ ]` to approve, the recommended option written in, and room to edit. Link it in the reply as a VS Code shortcut, `vscode://file/<absolute path with forward slashes>`, plus the PowerShell command `code "<path>"`.
+
 ## What this is
 
 Pythimoire is a **learning-first** fantasy-RPG study companion (offline-first PWA, vanilla JS, no dependencies). Correct, independent answers to technical questions are the attacks in deterministic turn-based boss fights. It is not a conventional JRPG: no real-time combat, no generic Attack/Skill/Item menus, no timers, no streaks, no XP loss, and no model calls at runtime. The project is in a closed alpha and all rights are reserved.

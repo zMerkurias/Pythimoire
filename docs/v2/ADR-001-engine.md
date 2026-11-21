@@ -11,7 +11,7 @@ v2 needs a walkable 3D region, elevated diagonal camera, collision, lighting and
 Facts from the audit ([PIVOT-AUDIT](PIVOT-AUDIT.md) §3):
 - Reusable pure logic is **~540 lines of JS** (combat 327, trials/rules/hints/pack 132, progress 64, bus 15) plus ~430 lines of tests and content JSON.
 - No renderer, scene graph, physics, asset loader, save layer or build system exists to reuse. The demo's canvas code is off-target.
-- Godot is not installed on this machine. Node v26 and Python are.
+- Godot 4.7.2-stable is available (owner download, `~/Downloads/Godot_v4.7.2-stable_win64.exe/`). The style-gate spike ran on it: Vulkan Forward+, RTX 4060 Laptop, ~1.3–1.6 ms/frame for a small lit meadow, scene built and captured from code with no editor step.
 
 ## Options
 
@@ -41,7 +41,7 @@ The JS reuse that favors B is real but small. The engine features that favor A a
 
 ## Decision (proposed)
 
-**Option A: Godot 4, GDScript**, current stable 4.x pinned in `game/project.godot` at install time.
+**Option A: Godot 4.7.2, GDScript**, pinned in `game/project.godot` (`config/features`).
 - GDScript, not C#: C# cannot target Godot's web export, and GDScript keeps one toolchain.
 - Rules live in plain `RefCounted` classes with no node, scene or `Engine` access, mirroring today's purity rule. Presenters subscribe to the event list `step()` returns.
 - The JS engine moves to `legacy/js-engine/` as the **oracle**: a Node script writes golden JSON logs (config + questions + seed + action list → events + final state); GDScript tests replay them and must match event for event. JSON content packs stay engine-neutral.

@@ -16,7 +16,7 @@ Same scene, same camera, same light; only the player changes.
 
 Score each on: silhouette readability at gameplay zoom, grounding (contact shadow, feet), facing in 8 directions, lighting cohesion, frame time, and hours to produce one more character. Record screenshots and a 10 s clip of each in `docs/v2/style-gate/`, then lock one in a decision note. **No character or enemy library before the lock.**
 
-Provisional lean: **A**, because the production pipeline already exists and is cheapest per character. This is a lean, not a decision; the WitchSpring look the owner pointed to is B, and the test decides.
+**Test run 2026-11-22** ([STYLE-GATE](style-gate/STYLE-GATE.md)): recommendation changed to **B** (rigid-part low-poly chibi first). A's baked light breaks when mirrored and the card reads flat at a steep camera. Pixel art stays for UI, icons and VFX. Awaiting owner decision D-2.
 
 ## 2. Milestones
 

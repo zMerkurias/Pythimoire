@@ -1,0 +1,36 @@
+{
+  "a_close": {
+    "avg_frame_ms": 1.25,
+    "draw_calls": 490.0,
+    "primitives": 307406.0
+  },
+  "a_facings": {
+    "avg_frame_ms": 1.26,
+    "draw_calls": 503.0,
+    "primitives": 307498.0
+  },
+  "a_wide": {
+    "avg_frame_ms": 1.64,
+    "draw_calls": 556.0,
+    "primitives": 310753.0
+  },
+  "adapter": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "b_close": {
+    "avg_frame_ms": 1.24,
+    "draw_calls": 562.0,
+    "primitives": 384894.0
+  },
+  "b_facings": {
+    "avg_frame_ms": 1.31,
+    "draw_calls": 791.0,
+    "primitives": 617450.0
+  },
+  "b_wide": {
+    "avg_frame_ms": 1.47,
+    "draw_calls": 610.0,
+    "primitives": 368869.0
+  },
+  "godot": "4.7.2-stable (official)",
+  "renderer": "forward_plus",
+  "resolution": "(1280.0, 720.0)"
+}
