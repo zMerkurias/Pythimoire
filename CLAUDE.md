@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Branch `v2`: pivot under review
+
+On `v2`, read `docs/v2/` first (PIVOT-AUDIT, DOC-CHANGES, ADR-001-engine, ROADMAP) and the drafts `docs/PYTHIMOIRE_BRIEF_v2_PROPOSED.md` / `PYTHIMOIRE_PRD_v2_PROPOSED.md`. The owner is moving to a navigable 2.5D RPG; the v1 side-view demo is frozen (no feature work). Until the owner approves the pivot, the v1 rules below still hold: no engine migration, no deletions, no COMBAT decision settled silently. v1 is preserved at branch `v1` / tag `v1-final`.
+
 ## What this is
 
 Pythimoire is a **learning-first** fantasy-RPG study companion (offline-first PWA, vanilla JS, no dependencies). Correct, independent answers to technical questions are the attacks in deterministic turn-based boss fights. It is not a conventional JRPG: no real-time combat, no generic Attack/Skill/Item menus, no timers, no streaks, no XP loss, and no model calls at runtime. The project is in a closed alpha and all rights are reserved.
