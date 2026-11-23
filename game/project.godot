@@ -1,0 +1,6 @@
+; Pythimoire v2 test build. Engine spec: docs/v2/test/ENGINE.md
+config_version=5
+
+[application]
+config/name="Pythimoire v2 test"
+config/features=PackedStringArray("4.7")

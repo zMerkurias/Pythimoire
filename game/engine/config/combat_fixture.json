@@ -1,0 +1,42 @@
+{
+  "_note": "TEST FIXTURE for docs/v2/test/ENGINE.md. Not canon; every value is tunable in test mode.",
+  "hp": { "player": 4, "enemy": { "golem": 20 } },
+  "dmg": { "base_knight": 1, "opening_bonus": 1 },
+  "mult": { "guard": [1, 2], "enemy_guard": [1, 2], "vulnerable": 2 },
+  "debuff": {
+    "opening": { "stun": 2, "vulnerable": 3 },
+    "qte": { "stun": 2, "vulnerable": 2 }
+  },
+  "rage": { "stacks": 5, "cd": 9 },
+  "counter_stance": { "cd": 3 },
+  "qte": { "hits": 2, "limit_s": 30 },
+  "poke": { "units": 1 },
+  "timer": { "casual": null, "normal": 600, "hard": 120, "extreme": 60, "floor_s": 10, "divisor": 2 },
+  "fairy": {
+    "lumi": { "mp_start": 4, "mp_min": -5, "mp_max": 10, "regen": 1, "sleep_mult": 2,
+              "hint_cost": [0, 1, 2, 3, 4], "dawn_cost": 5 }
+  },
+  "chrono": { "per_turn_pct": 20 },
+  "rescue": { "hp_pct": 50 },
+  "enemy": {
+    "golem": {
+      "heal_limit": 1,
+      "moves": {
+        "strike": { "dmg": 1, "parryable": true },
+        "slam": { "charge": true, "special_dmg": 2 },
+        "brace": { "guard": true },
+        "mend": { "heal": 2 }
+      },
+      "behavior": [
+        { "hp_pct_max": 30, "weights": { "strike": 2, "slam": 1, "brace": 1, "mend": 2 } },
+        { "hp_pct_max": 100, "weights": { "strike": 4, "slam": 2, "brace": 1 } }
+      ]
+    }
+  },
+  "xp": {
+    "base": 25, "hint_pct": [100, 80, 60, 40, 20], "qte_mult": 2, "wrong_pct": 50,
+    "echo_pct": 50, "cap_before_independent": 80, "cap": 100,
+    "speed_curve": { "max_bonus_pct": 50, "full_at_ratio": 0.05 },
+    "review_zero_pending_gives_normal": true
+  }
+}

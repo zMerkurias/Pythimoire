@@ -122,7 +122,7 @@ Mọi event có `{id: "seed:seq", seq, turn, type, ...}`:
 - **Trận:** `combat_started`, `turn_started`, `turn_ended`, `combat_ended`.
 - **Câu hỏi:** `question_presented`, `hint_bought`, `answer_resolved`, `timer_halved`.
 - **Action:** `action_failed`, `cooldown_started`, `guard_set`, `parry_ready`, `parry`, `counter`, `dodged`.
-- **Damage và trạng thái:** `damage_dealt`, `poke`, `special_attack`, `stun_applied`, `interrupted`, `debuff_applied`, `debuff_tick`, `enemy_stunned_skip`, `telegraph`.
+- **Damage và trạng thái:** `damage_dealt`, `poke`, `special_attack`, `enemy_move`, `healed`, `stun_applied`, `interrupted`, `debuff_applied`, `debuff_tick`, `enemy_stunned_skip`, `telegraph`.
 - **Tài nguyên và cứu sống:** `mp_changed`, `fairy_slept`, `fairy_woke`, `chrono_charged`, `rescued`.
 
 Thứ tự event theo đúng §5. UI có thể gộp các event liền nhau thành một animation, nhưng không được sắp xếp lại.
@@ -199,7 +199,7 @@ Mọi số mà §5 và §8 dùng:
 game/                                   # dự án Godot 4.7 (EN-03)
   engine/combat/combat_engine.gd        # CombatEngine.start / step / why_rejected
   engine/combat/damage.gd               # pipeline, ceil_unit, cứu sống
-  engine/combat/rng.gd                  # bọc RandomNumberGenerator với seed/state
+  engine/combat/events.gd               # emit event + RNG có seed/state trong state
   engine/progression/progression.gd     # apply, mastery
   engine/config/combat_fixture.json     # test fixture
   tests/run_tests.gd                    # extends SceneTree; exit 1 nếu có test fail (EN-02)
@@ -207,7 +207,9 @@ game/                                   # dự án Godot 4.7 (EN-03)
   combat_view/                          # presenter: đọc event, không chứa luật
 ```
 
-Chạy test: `Godot_v4.7.2-stable_win64_console.exe --headless --path game --script res://tests/run_tests.gd`.
+Chạy test: `powershell -File game/run_tests.ps1`. Script này gọi Godot headless và fail khi có assertion sai **hoặc** có `SCRIPT ERROR`, vì lỗi runtime GDScript làm test dừng giữa chừng mà không fail assertion nào.
+
+`setup.enemy_script` (danh sách move) được dùng trước RNG, dành cho test và tutorial. Hết danh sách thì engine quay về bảng trọng số.
 
 Mỗi ca kiểm map sang test. Ca bổ sung cho bản 2:
 - **C24:** Counter Stance CD 3 (T5 có parry, T7 chỉ guard, T9 lại có parry).

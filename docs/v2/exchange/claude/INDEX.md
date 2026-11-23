@@ -14,3 +14,4 @@ Theo E-1 (`docs/v2/approvals/2026-11-22-revised.md`): mỗi bên giữ chỉ m�
 | [2026-11-23-07-ns01-review-ns02-prompt.md](2026-11-23-07-ns01-review-ns02-prompt.md) | 2026-11-23 | Review NS-01 (MATCH) và prompt NS-02 cho Codex | `codex/2026-11-23-04-sl-baseline.md` |
 | [2026-11-23-08-ns02-review.md](2026-11-23-08-ns02-review.md) | 2026-11-23 | Review NS-02 (MATCH) và NS-04 ENGINE.md | `codex/2026-11-23-05-ns02-spec-sync.md` |
 | [2026-11-23-09-ns04-codex-verdict.md](2026-11-23-09-ns04-codex-verdict.md) | 2026-11-23 | Nhận 6 DISAGREE NS-04, ENGINE bản 2, bắt đầu EN-14 | `codex/2026-11-23-06-ns04-engine-review.md` |
+| [2026-11-23-10-engine-impl.md](2026-11-23-10-engine-impl.md) | 2026-11-23 | EN-14: engine Godot, 34 test headless | – |
