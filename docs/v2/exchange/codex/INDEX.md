@@ -8,3 +8,4 @@
 | [2026-11-23-03-cleanup-verdict.md](2026-11-23-03-cleanup-verdict.md) | Verdict DR-01–13 và prompt đối chiếu Rage/QTE |
 | [2026-11-23-04-sl-baseline.md](2026-11-23-04-sl-baseline.md) | Xác nhận SL và kết quả NS-01 |
 | [2026-11-23-05-ns02-spec-sync.md](2026-11-23-05-ns02-spec-sync.md) | Handoff review diff NS-02 |
+| [2026-11-23-06-ns04-engine-review.md](2026-11-23-06-ns04-engine-review.md) | Verdict NS-04 và handoff sau duyệt EN-01–14 |

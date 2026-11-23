@@ -10,6 +10,15 @@ Nguồn: [review VT](../approvals/2026-11-23-v2-test-review.md) · [approval DR]
 - [x] **VT-05/14 / DR-03/04 · Poke và timer.** Mỗi timeout câu thường gây 0.5 HP cố định, bỏ qua guard/parry và hệ số khác. Poke trừ shield trước HP, có thể gây chết và kích hoạt cứu. Poke nằm trong lượt player, không tăng lượt hay thay action kế tiếp của địch. Timer chia đôi ngay trong câu và giữ mức mới qua lượt sau, làm tròn lên giây nguyên, sàn 10 giây.
 - [x] **VT-07 / DR-08/13 / SL-02/06 · Rage và stack.** Rage cần câu đúng, không tốn tài nguyên, CD9, thêm 5 stack Vulnerable. Stack biểu thị số lượt còn lại, tính cả lượt áp dụng, giảm 1 mỗi lượt hai bên. Mọi nguồn Vulnerable đều cộng thời lượng, kể cả Stun. Hệ số vẫn ×2 và bản test không có trần stack. Stun hết hạn riêng, nên nếu QTE đúng ở T8 cộng 2 vào 1 stack còn lại từ Rage, boss vẫn Vulnerable ở T10 dù đã hết Stun. Giữ CD9 để playtest.
 - [x] **VT-06 · Engine.** Module luật thuần trong Godot, RNG có seed lưu trong state, có test tự động, UI phát lại event.
+- [x] **EN-01–EN-14 · Engine và luật bổ sung** ([approval EN](../approvals/2026-11-23-engine-spec.md), [ENGINE.md](ENGINE.md)).
+  - **Counter Stance:** Defense đúng luôn tạo guard; parry chỉ có khi Counter Stance sẵn sàng, CD 3 (EN-04).
+  - **Stun:** áp lại chỉ làm mới thời lượng, không cộng, để tránh khóa liên tục. Vulnerable vẫn cộng stack (EN-08).
+  - **Làm tròn XP và tốc độ:** XP luôn làm tròn lên; thưởng tốc độ theo đường tuyến tính (EN-05/06).
+  - **Echo:** mỗi lần sai tạo một lượt thưởng Echo, không phụ thuộc thứ tự ôn (EN-07).
+  - **Cứu sống:** cứu xong thì hủy các hit còn lại của action đó (EN-09).
+  - **Hành vi địch:** một bảng trọng số duy nhất, gồm cả đòn tụ lực (EN-10).
+  - **Defense sai:** không có guard hay parry, Counter Stance không vào CD (EN-11).
+  - **Opening sai:** mất action T1, không Stun (EN-13).
 - [x] **VT-08/10/11/12 · Một hệ XP.** Base 25, hint giữ 80/60/40/20%, QTE đúng tổng ×2 sau hint. Sai trừ 50% XP sau hint trước thưởng QTE, trừ ngoại lệ Casual QTE. XP mỗi câu 0–100, dừng ở 80 đến lần đúng đầu tiên với hint 0. Câu đã timeout không có thưởng tốc độ, câu sau tính theo timer đã giảm.
 - [x] **VT-09 / DR-01/02 · Ôn và pending XP.** Pending bằng số XP thật sự bị trừ. Ví dụ chỉ còn 2 XP thì khoản trừ danh nghĩa 5 tạo pending 2. Ghi câu sai vào Grimoire để ôn bất cứ lúc nào, hiển thị pending trên thanh XP. Ôn đúng câu gốc hoàn khoản đã mất thay XP thường, Echo đúng thưởng 50% base ghi cho câu gốc. Fixture trừ 5 thì hai sự kiện lần lượt +5 và +13.
 - [x] **VT-13/15 / R-16–18 · Shield và cứu.** C04 là test engine vì bản chơi test chưa có nguồn shield. Lumi cần 5 MP khi HP về 0. Chrono xét cuối, bắt đầu 0%, cộng 20% mỗi lượt kết thúc, sẵn sàng từ T6. Cả hai hồi về 50% HP tối đa, làm tròn lên nửa tim.

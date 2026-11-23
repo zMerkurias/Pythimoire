@@ -26,4 +26,8 @@ Dùng các ca này để đối chiếu bằng tay và làm tiêu chí playtest.
 | C20 · Poke chí mạng | Player max 4 HP, hiện còn 0.5 HP, shield 0, Lumi chưa dùng cứu, Chrono dưới 100%. Thử Lumi 5 MP và 4 MP | Poke gây 0.5. Với 5 MP, Lumi cứu lên 2 HP và còn 0 MP. Với 4 MP, không có cứu hợp lệ, trận kết thúc. |
 | C21 · Pending chạm sàn | Câu có 2 XP, sai hint cấp 3, sau đó ôn đúng câu gốc | Khoản trừ danh nghĩa 5, XP về 0, pending 2. Ôn đúng hoàn 2 XP, pending về 0. |
 | C22 · Trần 80 | Câu có 75 XP, chưa từng đúng hint 0. Đúng hint cấp 2 rồi đúng hint 0, không bonus | 75 + 15 bị giới hạn ở 80. Lần đúng hint 0 mở trần và 80 + 25 bị giới hạn ở 100. |
-| C23 · Thưởng tốc độ sau timeout | Normal timeout 600 giây một lần rồi đúng không hint. Câu sau đúng không hint sau 15 giây trên timer 300 | Câu đầu +25, không thưởng tốc độ. Câu sau dùng 5% thời gian, +50% trên 25 trước làm tròn XP. |
+| C23 · Thưởng tốc độ sau timeout | Normal timeout 600 giây một lần rồi đúng không hint. Câu sau đúng không hint sau 15 giây trên timer 300 | Câu đầu +25, không thưởng tốc độ. Câu sau dùng 5% thời gian, +50% → 37.5, làm tròn lên +38 (EN-05). |
+| C24 · Counter Stance CD 3 | Defense đúng T5, T7 và T9. Mỗi lượt địch kế tiếp dùng đòn normal base 2 | T6: parry, nhận 0, counter 1. T8: chỉ guard, nhận 1. T10: parry lại. Defense sai thì không guard, không parry, không vào CD. |
+| C25 · Áp lại Stun | Engine-only: địch còn 1 Stun, áp Stun 2 | Stun = 2, không phải 3. Vulnerable đi kèm vẫn cộng stack. |
+| C26 · Poke liên tiếp | Normal, HP 1, cùng một câu hết giờ hai lần. Chạy với Lumi 5 MP và với 0 MP, Chrono < 100% | Poke 1: còn 0.5 HP, timer 300. Poke 2: lethal. Lumi 5 MP thì cứu lên 2 HP, MP 0, timer 150. 0 MP thì thua, không có thêm event sau `combat_ended`. |
+| C27 · Thứ tự ôn | Sai hint cấp 3 (mất 5), rồi chạy hai nhánh: (a) câu gốc rồi Echo, (b) Echo rồi câu gốc | Cả hai nhánh: câu gốc +5 và +13, tổng cộng tương đương. Mỗi `rid` chỉ áp một lần. |
