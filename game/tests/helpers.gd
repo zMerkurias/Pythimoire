@@ -20,7 +20,7 @@ static func setup(overrides: Dictionary = {}) -> Dictionary:
 		qs[id] = {"correct": RIGHT, "subcat": "vars"}
 		queue.append(id)
 	var s := {"config": fixture(), "questions": qs, "queue": queue, "difficulty": "normal",
-		"enemy_id": "golem", "player_initiative": true}
+		"enemy_id": "golem", "player_initiative": true, "combat_id": "test"}
 	s.merge(overrides, true)
 	return s
 

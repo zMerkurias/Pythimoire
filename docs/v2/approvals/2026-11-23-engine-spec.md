@@ -25,7 +25,7 @@ Cách dùng: tick `[x]` để duyệt Pick. Muốn khác thì sửa Pick rồi t
 
 ## Bổ sung sau review Codex 06
 
-- [ ] **EN-15 · Ôn khi khoản mất bằng 0.** Câu sai khi đang ở 0 XP thì pending = 0. Pick: lần ôn đúng sau đó tính như câu thường (nhận XP thường), rồi xóa trạng thái chờ ôn. Alt: lần ôn đó nhận 0 XP. Note:
+- [x] **EN-15 · Ôn khi khoản mất bằng 0.** Sai khi XP đã bằng 0 thì giữ nguyên XP và không cộng vào pending. Câu vẫn được đánh dấu chờ ôn. Khi ôn đúng với pending bằng 0, tính XP theo công thức câu đúng, gồm bonus đủ điều kiện, rồi xóa trạng thái chờ ôn.
 
 ## Bước tiếp
 

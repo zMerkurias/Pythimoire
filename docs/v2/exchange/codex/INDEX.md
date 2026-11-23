@@ -9,3 +9,4 @@
 | [2026-11-23-04-sl-baseline.md](2026-11-23-04-sl-baseline.md) | Xác nhận SL và kết quả NS-01 |
 | [2026-11-23-05-ns02-spec-sync.md](2026-11-23-05-ns02-spec-sync.md) | Handoff review diff NS-02 |
 | [2026-11-23-06-ns04-engine-review.md](2026-11-23-06-ns04-engine-review.md) | Verdict NS-04 và handoff sau duyệt EN-01–14 |
+| [2026-11-23-07-en14-engine-review.md](2026-11-23-07-en14-engine-review.md) | Review engine Godot EN-14 và chốt EN-15 |

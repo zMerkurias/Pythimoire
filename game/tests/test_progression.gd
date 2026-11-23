@@ -1,4 +1,4 @@
-# Progression cases C12, C21–C23, C27 and EN-15 (docs/v2/test/TEST-CASES.md).
+# Progression cases C12, C21–C23 and C27–C28 (docs/v2/test/TEST-CASES.md).
 extends RefCounted
 
 const H = preload("res://tests/helpers.gd")
@@ -93,12 +93,17 @@ func test_idempotent_and_casual(t) -> void:
 	t.eq(c["questions"]["qB"]["review_due"], false, "and creates no review")
 
 
-func test_en15_review_with_zero_pending(t) -> void:
+func test_c28_review_with_zero_pending(t) -> void:
 	var p := _feed(P.new_progress(), [_rec("qA", false, 0)])
+	t.eq(_xp(p, "qA"), 0, "wrong at 0 XP keeps XP at 0")
 	t.eq(p["questions"]["qA"]["pending"], 0, "nothing to lose at 0 XP")
 	t.ok(p["questions"]["qA"]["review_due"], "still marked for review")
-	p = _feed(p, [_rec("qA", true, 0)])
-	t.eq(_xp(p, "qA"), 25, "EN-15 Pick: review at 0 pending gives normal XP")
+	var base := _feed(p, [_rec("qA", true, 0)])
+	t.eq(_xp(base, "qA"), 25, "review earns base XP without a bonus")
+	var fast := _feed(p, [_rec("qA", true, 2, "attack", 0.05)])
+	t.eq(_xp(fast, "qA"), 23, "review uses hint-adjusted XP and the eligible speed bonus")
+	t.eq(fast["questions"]["qA"]["pending"], 0, "pending stays at 0")
+	t.eq(fast["questions"]["qA"]["review_due"], false, "correct review clears the flag")
 
 
 func test_mastery(t) -> void:

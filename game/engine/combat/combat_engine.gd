@@ -9,10 +9,13 @@ const Dmg = preload("res://engine/combat/damage.gd")
 const SCHEMA := 1
 
 
-## setup: {config, questions: {id: {correct, echo_of?, subcat?}}, queue: [id],
+## setup: {combat_id (required, unique per fight; prefixes AnswerRecord.rid),
+##   config, questions: {id: {correct, echo_of?, subcat?}}, queue: [id],
 ##   difficulty, enemy_id, player_initiative (default true),
 ##   enemy_script: [move_id] (optional, consumed before RNG; for tests/tutorials)}
 static func start(setup: Dictionary, seed: int) -> Dictionary:
+	if typeof(setup.get("combat_id")) != TYPE_STRING or setup["combat_id"] == "":
+		return {"state": {}, "events": [], "error": "combat_id required"}
 	var cfg: Dictionary = setup["config"].duplicate(true)
 	var enemy_id: String = setup.get("enemy_id", "golem")
 	var fairy_id: String = setup.get("fairy_id", "lumi")
@@ -24,7 +27,7 @@ static func start(setup: Dictionary, seed: int) -> Dictionary:
 	var e_hp := Dmg.hp_units(float(cfg["hp"]["enemy"][enemy_id]))
 	var limit = cfg["timer"][difficulty]
 	var state := {
-		"schema": SCHEMA, "seed": seed, "rng_state": r.state, "seq": 0, "turn": 1,
+		"schema": SCHEMA, "combat_id": setup["combat_id"], "seed": seed, "rng_state": r.state, "seq": 0, "turn": 1,
 		"phase": "PLAYER_CHOOSE", "config": cfg,
 		"questions": setup["questions"].duplicate(true),
 		"queue": setup["queue"].duplicate(), "queue_pos": 0,
@@ -57,7 +60,7 @@ static func step(state_in: Dictionary, action: Dictionary) -> Dictionary:
 	match action["type"]:
 		"choose": _choose(state, events, action)
 		"hint": _hint(state, events, int(action["level"]))
-		"answer": _answer(state, events, int(action["pick"]), float(action.get("elapsed_s", 0.0)))
+		"answer": _answer(state, events, int(action["pick"]), float(action["elapsed_s"]))
 		"timeout": _timeout(state, events)
 		"end_turn": _end_player_turn(state, events)
 		"next": _enemy_turn(state, events)
@@ -102,6 +105,9 @@ static func why_rejected(state: Dictionary, action: Dictionary) -> String:
 				return "phase"
 			if state["question"]["resolved"]:
 				return "resolved"
+			var el = action.get("elapsed_s", null)
+			if not (typeof(el) in [TYPE_INT, TYPE_FLOAT]) or float(el) < 0.0:
+				return "elapsed"
 		"timeout":
 			if phase == "ENEMY_QTE":
 				return ""
@@ -235,7 +241,7 @@ static func _record(state: Dictionary, events: Array, pick: int, elapsed_s: floa
 	var ratio = null
 	if limit != null and elapsed_s >= 0.0:
 		ratio = elapsed_s / float(limit)
-	state["log"].append({"rid": events[-1]["id"], "question_id": q["id"], "kind": q["kind"],
+	state["log"].append({"rid": "%s/%s" % [state["combat_id"], events[-1]["id"]], "question_id": q["id"], "kind": q["kind"],
 		"correct": correct, "hint_level": q["hint_level"],
 		"timed_out": q["timed_out"] or timed_out_qte, "elapsed_ratio": ratio,
 		"difficulty": state["difficulty"],

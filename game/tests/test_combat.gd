@@ -271,3 +271,23 @@ func test_enemy_win_stops(t) -> void:
 	var r := H.run(_setup(_cfg(40.0, 1.0), ["slam"]), [H.choose("attack"), H.ans(R)])
 	t.eq(r["state"]["outcome"], "win", "enemy at 0 HP")
 	t.eq(r["events"][-1]["type"], "combat_ended", "no telegraph/regen after the win")
+
+
+func test_review_fixes_codex_07(t) -> void:
+	# 1. rid is unique per combat even when two fights reuse a seed.
+	var P = preload("res://engine/progression/progression.gd")
+	var a := H.run(_setup(_cfg(), ["strike"], false, {"combat_id": "fight-1"}), [H.choose("attack"), H.ans(R)], 17)
+	var b := H.run(_setup(_cfg(), ["strike"], false, {"combat_id": "fight-2"}), [H.choose("attack"), H.ans(R)], 17)
+	t.ok(a["state"]["log"][0]["rid"] != b["state"]["log"][0]["rid"], "same seed, different combat_id → different rid")
+	var prog: Dictionary = P.new_progress()
+	prog = P.apply(prog, a["state"]["log"][0], {}, H.fixture())["progress"]
+	prog = P.apply(prog, b["state"]["log"][0], {}, H.fixture())["progress"]
+	t.eq(prog["applied"].size(), 2, "both fights count")
+	var no_id := H.setup()
+	no_id.erase("combat_id")
+	t.eq(CE.start(no_id, 1).get("error", ""), "combat_id required", "start refuses a missing combat_id")
+	# 2. answer without elapsed_s is rejected instead of earning a max speed bonus.
+	var st: Dictionary = CE.start(_setup(_cfg(), []), 1)["state"]
+	st = CE.step(st, H.choose("attack"))["state"]
+	t.eq(CE.why_rejected(st, {"type": "answer", "pick": R}), "elapsed", "elapsed_s is required")
+	t.eq(CE.why_rejected(st, {"type": "answer", "pick": R, "elapsed_s": -1}), "elapsed", "negative elapsed rejected")

@@ -8,7 +8,7 @@ Luật lấy từ [DECISIONS.md](DECISIONS.md), [COMBAT.md](COMBAT.md) và [PROG
 
 1. **Luật thuần.** Engine không dùng Node, scene, signal, `Time`, `randi()` toàn cục hay file I/O. UI chỉ gửi action và phát lại event (VT-06).
 2. **Hàm thuần.** `start(setup, seed) → {state, events}` và `step(state, action) → {state, events}`. `step` làm việc trên `state.duplicate(true)` và không sửa input. Đây là mẫu của `prototypes/engine/combat.js` v1.
-3. **Config và nội dung nằm trong state.** `start` chép `setup.config` (giá trị fixture sau khi test mode đã chỉnh) và `setup.questions` (id, đáp án đúng, loại, `echo_of`, tiểu mục) vào `state`. Vì vậy replay hay load save đều dùng đúng giá trị của trận đó. Test mode chỉ có hiệu lực từ trận sau.
+3. **Config và nội dung nằm trong state.** `setup.combat_id` là bắt buộc và phải duy nhất cho mỗi trận, ví dụ bộ đếm trong save; thiếu thì `start` trả `error`. `start` chép `setup.config` (giá trị fixture sau khi test mode đã chỉnh) và `setup.questions` (id, đáp án đúng, loại, `echo_of`, tiểu mục) vào `state`. Vì vậy replay hay load save đều dùng đúng giá trị của trận đó. Test mode chỉ có hiệu lực từ trận sau.
 4. **Xác định.** Cùng `setup`, `seed` và chuỗi action thì ra cùng state và cùng chuỗi event, kể cả `id`.
 5. **Action không hợp lệ** (sai phase, thiếu MP, đang cooldown, trận đã ENDED, trả lời lặp) trả về state cũ và `events = []`. Có hàm `why_rejected(state, action)` cho UI và test.
 6. **Engine không đọc đồng hồ (EN-12).** UI đo thời gian, xử lý pause/hint, rồi gửi `elapsed_s` hoặc `timeout`.
@@ -60,7 +60,7 @@ CombatState {
 |---|---|---|
 | `choose {kind: opening\|attack\|defense\|skill, skill_id?}` | PLAYER_CHOOSE | Ở T1, khi Knight khởi chiến, chỉ `opening` hợp lệ. Từ T3 trở đi, `opening` bị từ chối. Skill đang cooldown thì bị từ chối |
 | `hint {level}` | PLAYER_QUESTION, ENEMY_QTE | Mua đúng cấp đó. Mở lại cấp đã mua thì miễn phí. Khi ngủ chỉ có cấp 1. Bị từ chối nếu MP sẽ xuống dưới `mp_min` |
-| `answer {pick, elapsed_s}` | PLAYER_QUESTION, ENEMY_QTE | Mỗi câu chỉ resolve một lần |
+| `answer {pick, elapsed_s}` | PLAYER_QUESTION, ENEMY_QTE | Mỗi câu chỉ resolve một lần. `elapsed_s` bắt buộc, ≥ 0; thiếu thì bị từ chối, để không ai được thưởng tốc độ tối đa chỉ vì thiếu số đo |
 | `timeout` | PLAYER_QUESTION | Gây poke và chia đôi timer, đặt `question.timed_out = true`. Câu vẫn mở. Gọi liên tiếp được. Casual không có timeout câu thường |
 | `timeout` | ENEMY_QTE | Tính là QTE sai và resolve câu |
 | `end_turn` | AWAIT_END_TURN | Chỉ dùng khi địch đã báo tụ lực |
@@ -151,7 +151,7 @@ Thứ tự event theo đúng §5. UI có thể gộp các event liền nhau thà
 ## 8. Progression (module riêng)
 
 ```text
-AnswerRecord { rid: event id, question_id, kind, correct, hint_level, timed_out,
+AnswerRecord { rid: "<combat_id>/<event id>", question_id, kind, correct, hint_level, timed_out,
                elapsed_ratio, difficulty, qte_casual_fail }
 QuestionProgress { xp: 0..100, independent_ok, correct_n, wrong_n,
                    pending: int, review_due: bool, echo_bonus_due: int }
@@ -164,12 +164,12 @@ apply(progress, record, questions, config) → { progress, events }
 - **Thứ tự tính khi đúng:**
   1. Nếu `hint_level == 0` → `independent_ok = true`.
   2. Tính phần cộng:
-     - **Ôn câu gốc** (câu có `review_due`): cộng `pending` thay cho XP thường, rồi `pending = 0`, `review_due = false`.
+     - **Ôn câu gốc** (câu có `review_due`): nếu `pending > 0` thì hoàn đúng khoản đó. Nếu `pending == 0` thì tính XP như câu đúng thường, gồm bonus đủ điều kiện (EN-15). Sau đó đặt `pending = 0`, `review_due = false`.
      - **Echo** của câu có `echo_bonus_due > 0`: cộng `ceil(echo_pct × base)` vào câu gốc, rồi `echo_bonus_due -= 1`. Bản thân Echo vẫn nhận XP thường của nó.
      - **Trường hợp thường:** `ceil(base × hint_pct × (qte ? 2 : 1) × (1 + speed))`. Có `speed` khi là câu thường, không phải Casual và `timed_out == false`.
   3. Áp trần **trên tổng sau mọi phần cộng**: 80 nếu chưa có `independent_ok`, 100 nếu đã có. C22 đạt 100 vì bước 1 chạy trước bước 3.
 - **Sai:** `loss = min(xp, ceil(wrong_pct × base × hint_pct))`, tính trước hệ số QTE. Sau đó `xp -= loss`, `pending += loss`, `review_due = true`, `echo_bonus_due += 1`. Casual QTE sai thì không đổi gì.
-- **Ôn khi `pending == 0`** (câu sai lúc đã ở 0 XP): **decision required (EN-15)**. Pick tạm cho test: lần ôn đúng tính như câu thường, rồi xóa `review_due`.
+- **Sàn XP (EN-15):** nếu XP đã bằng 0 lúc trả lời sai thì `loss = 0` và pending giữ nguyên. Khoản pending còn từ lần sai trước vẫn được hoàn theo quy tắc ôn câu gốc.
 - **Echo trước hay câu gốc trước** đều được thưởng như nhau (EN-07). Có test cho cả hai thứ tự.
 - **Mastery:** tiểu mục đạt khi mọi câu đạt 100; mục đạt khi mọi tiểu mục đạt.
 - **speed(r)** = `0.5 × clamp((1 − r) / 0.95, 0, 1)` (EN-06). C23 cho +25 rồi +38.
@@ -216,6 +216,7 @@ Mỗi ca kiểm map sang test. Ca bổ sung cho bản 2:
 - **C25:** áp Stun lần hai chỉ làm mới, không cộng.
 - **C26:** hai timeout liên tiếp, poke lethal được cứu, poke lethal gây thua.
 - **C27:** Echo trước và câu gốc trước cho cùng kết quả.
+- **C28 (EN-15):** sai ở 0 XP giữ nguyên XP và pending; ôn đúng với pending bằng 0 nhận XP theo công thức câu đúng, gồm bonus đủ điều kiện.
 
 ## 11. Thứ tự triển khai
 

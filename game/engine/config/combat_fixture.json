@@ -36,7 +36,6 @@
   "xp": {
     "base": 25, "hint_pct": [100, 80, 60, 40, 20], "qte_mult": 2, "wrong_pct": 50,
     "echo_pct": 50, "cap_before_independent": 80, "cap": 100,
-    "speed_curve": { "max_bonus_pct": 50, "full_at_ratio": 0.05 },
-    "review_zero_pending_gives_normal": true
+    "speed_curve": { "max_bonus_pct": 50, "full_at_ratio": 0.05 }
   }
 }

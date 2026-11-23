@@ -31,3 +31,4 @@ Dùng các ca này để đối chiếu bằng tay và làm tiêu chí playtest.
 | C25 · Áp lại Stun | Engine-only: địch còn 1 Stun, áp Stun 2 | Stun = 2, không phải 3. Vulnerable đi kèm vẫn cộng stack. |
 | C26 · Poke liên tiếp | Normal, HP 1, cùng một câu hết giờ hai lần. Chạy với Lumi 5 MP và với 0 MP, Chrono < 100% | Poke 1: còn 0.5 HP, timer 300. Poke 2: lethal. Lumi 5 MP thì cứu lên 2 HP, MP 0, timer 150. 0 MP thì thua, không có thêm event sau `combat_ended`. |
 | C27 · Thứ tự ôn | Sai hint cấp 3 (mất 5), rồi chạy hai nhánh: (a) câu gốc rồi Echo, (b) Echo rồi câu gốc | Cả hai nhánh: câu gốc +5 và +13, tổng cộng tương đương. Mỗi `rid` chỉ áp một lần. |
+| C28 · Ôn với pending bằng 0 (EN-15) | Sai khi câu có 0 XP và không có pending. Ôn đúng ở hai nhánh Normal: (a) không hint, không bonus; (b) hint cấp 2 và dùng 5% thời gian | Lần sai giữ 0 XP và pending 0, vẫn đánh dấu chờ ôn. Lần đúng nhận (a) +25 hoặc (b) +23 (15 × 1,5 làm tròn lên), rồi xóa trạng thái chờ ôn. |

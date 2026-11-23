@@ -23,7 +23,7 @@ static func apply(progress_in: Dictionary, record: Dictionary, questions: Dictio
 			qp["independent_ok"] = true
 		var gain := 0
 		var reason := "correct"
-		if qp["review_due"] and (qp["pending"] > 0 or not x.get("review_zero_pending_gives_normal", true)):
+		if qp["review_due"] and qp["pending"] > 0:
 			gain = qp["pending"]
 			reason = "review"
 		else:
