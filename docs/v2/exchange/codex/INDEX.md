@@ -6,3 +6,4 @@
 | [2026-11-23-01-v2-test-combat-review.md](2026-11-23-01-v2-test-combat-review.md) | Gửi bộ spec v2 để diễn lại combat flow |
 | [2026-11-23-02-decisions-reply.md](2026-11-23-02-decisions-reply.md) | Rà những ca combat còn mở sau khi cập nhật quyết định |
 | [2026-11-23-03-cleanup-verdict.md](2026-11-23-03-cleanup-verdict.md) | Verdict DR-01–13 và prompt đối chiếu Rage/QTE |
+| [2026-11-23-04-sl-baseline.md](2026-11-23-04-sl-baseline.md) | Xác nhận SL và kết quả NS-01 |
